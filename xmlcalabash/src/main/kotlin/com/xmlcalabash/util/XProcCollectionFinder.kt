@@ -6,6 +6,9 @@ import net.sf.saxon.lib.CollectionFinder
 import net.sf.saxon.lib.Resource
 import net.sf.saxon.lib.ResourceCollection
 import net.sf.saxon.om.Item
+import net.sf.saxon.s9api.XdmArray
+import net.sf.saxon.s9api.XdmItem
+import net.sf.saxon.s9api.XdmMap
 import net.sf.saxon.s9api.XdmNode
 
 class XProcCollectionFinder(val coll: List<XProcDocument>, val chain: CollectionFinder): CollectionFinder {
@@ -55,9 +58,9 @@ class XProcCollectionFinder(val coll: List<XProcDocument>, val chain: Collection
 
         override fun getItem(): Item {
             val item = doc.value
-            when (item) {
-                is XdmNode -> return item.underlyingValue
-                else -> return item as Item
+            return when (item) {
+                is XdmItem -> item.underlyingValue
+                else -> item as Item
             }
         }
 
