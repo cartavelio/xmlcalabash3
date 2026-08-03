@@ -8,6 +8,7 @@ import com.xmlcalabash.exceptions.XProcException
 import com.xmlcalabash.io.MediaType
 import com.xmlcalabash.namespace.*
 import net.sf.saxon.event.ReceiverOption
+import net.sf.saxon.expr.StaticProperty
 import net.sf.saxon.expr.parser.XPathParser
 import net.sf.saxon.ma.arrays.ArrayItem
 import net.sf.saxon.ma.arrays.ArrayItemType
@@ -376,6 +377,14 @@ class TypeUtils(val context: DocumentContext) {
     }
 
     fun validateAsType(value: XdmValue, type: net.sf.saxon.value.SequenceType, inscopeNamespaces: Map<String, NamespaceUri>): XdmValue {
+        if (type.cardinality != StaticProperty.EXACTLY_ONE && value.size() > 1) {
+            var seqValue: XdmValue = XdmEmptySequence.getInstance()
+            for (item in value.iterator()) {
+                seqValue = seqValue.append(validateAsType(item, type, inscopeNamespaces))
+            }
+            return seqValue
+        }
+
         if (type.primaryType is ArrayItemType) {
             return validateAsArray(value, type, inscopeNamespaces)
         }

@@ -505,7 +505,7 @@ open class XsltStep(): AbstractAtomicStep() {
         }
 
         if (results.get(0) is XdmNode) {
-            // Sigh. Secondary output documents don't have the correct intrinsict base URI,
+            // Sigh. Secondary output documents don't have the correct intrinsic base URI,
             // so we rebuild documents around them where we can with the correct URI.
             // Also make sure they're always documents, not just elements.
             val builder = SaxonTreeBuilder(stepConfig)
