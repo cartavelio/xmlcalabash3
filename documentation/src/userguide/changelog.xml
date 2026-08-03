@@ -13,6 +13,22 @@ See the commits and pull requests on
 finer detail.</para>
 
 <revhistory>
+<revision xml:id="r3052">
+<revnumber>3.0.52</revnumber>
+<date>2026-08-03</date>
+<revdescription>
+<itemizedlist spacing="compact">
+<listitem><para>Closed <cbissue number="790"/>. Type checking a sequence of
+atomic values, maps, or arrays no longer causes a class cast exception.
+</para></listitem>
+<listitem><para>Closed <cbissue number="784"/>. Upgrade to SchXslt2 v1.11.2
+</para></listitem>
+<listitem><para>Closed <cbissue number="782"/>. Make sure that every use
+of <tag>p:inline</tag> returns a distinct document.
+</para></listitem>
+</itemizedlist>
+</revdescription>
+</revision>
 <revision xml:id="r3051">
 <revnumber>3.0.51</revnumber>
 <date>2026-07-20</date>
