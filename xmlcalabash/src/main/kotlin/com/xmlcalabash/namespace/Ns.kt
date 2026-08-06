@@ -170,6 +170,7 @@ object Ns {
     val statusOnly = QName("status-only")
     val step = QName("step")
     val stepName = QName("step-name")
+    val stepType = QName("step-type")
     val suffix = QName("suffix")
     val suppressCookies = QName("suppress-cookies")
     val suppressIndentation = QName("suppress-indentation")

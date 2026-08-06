@@ -87,6 +87,11 @@ open class AtomicBuiltinStepModel(runtime: XProcRuntime, val model: AtomicModel)
     }
 
     override fun runnable(config: XProcStepConfiguration): () -> AbstractStep {
-        return { AtomicStep(config.copy(), this) }
+        return {
+            val aconfig = config.copy()
+            aconfig.stepName = name
+            aconfig.stepType = type
+            AtomicStep(aconfig, this)
+        }
     }
 }
