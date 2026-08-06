@@ -28,9 +28,21 @@ open class StepConfiguration(val saxonConfig: SaxonConfiguration,
             return _qnameMapType!!
         }
 
+    private var _stepType: QName? = null
+    var stepType: QName?
+        get() = _stepType
+        internal set(value) {
+            _stepType = value
+        }
+
     private var _stepName: String? = null
     var stepName: String
-        get() = _stepName!!
+        get() {
+            if (_stepName == null) {
+                return ""
+            }
+            return _stepName!!
+        }
         set(value) {
             _stepName = value
         }
@@ -58,23 +70,23 @@ open class StepConfiguration(val saxonConfig: SaxonConfiguration,
     }
 
     fun error(message: () -> String) {
-        environment.messageReporter.report(Verbosity.ERROR) { Report(Verbosity.ERROR, message, location) }
+        environment.messageReporter.report(Verbosity.ERROR) { Report(Verbosity.ERROR, this, message) }
     }
 
     fun warn(message: () -> String) {
-        environment.messageReporter.report(Verbosity.WARN) { Report(Verbosity.WARN, message, location) }
+        environment.messageReporter.report(Verbosity.WARN) { Report(Verbosity.WARN, this, message) }
     }
 
     fun info(message: () -> String) {
-        environment.messageReporter.report(Verbosity.INFO) { Report(Verbosity.INFO, message, location) }
+        environment.messageReporter.report(Verbosity.INFO) { Report(Verbosity.INFO, this, message) }
     }
 
     fun debug(message: () -> String) {
-        environment.messageReporter.report(Verbosity.DEBUG) { Report(Verbosity.DEBUG, message, location) }
+        environment.messageReporter.report(Verbosity.DEBUG) { Report(Verbosity.DEBUG, this, message) }
     }
 
     fun trace(message: () -> String) {
-        environment.messageReporter.report(Verbosity.TRACE) { Report(Verbosity.TRACE, message, location) }
+        environment.messageReporter.report(Verbosity.TRACE) { Report(Verbosity.TRACE, this, message) }
     }
 
     fun putStepType(type: QName, decl: DeclareStepInstruction) {

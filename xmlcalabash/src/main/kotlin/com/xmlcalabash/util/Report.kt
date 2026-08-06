@@ -57,6 +57,15 @@ open class Report(val severity: Verbosity, val message: () -> String) {
         _cause = cause
     }
 
+    constructor(severity: Verbosity, stepConfig: StepConfiguration, message: () -> String): this(severity, { message() }) {
+        _location = stepConfig.location
+
+        if (stepConfig.stepName.isNotEmpty() && !stepConfig.stepName.startsWith("!")) {
+            _extraDetail[Ns.stepName] = stepConfig.stepName
+        }
+        stepConfig.stepType?.let { _extraDetail[Ns.stepType] = it.eqName }
+    }
+
     constructor(severity: Verbosity, stepConfig: StepConfiguration, message: Message): this(severity, { message.toString() }) {
         _location = stepConfig.location
         _inputLocation = Location(message.location)
