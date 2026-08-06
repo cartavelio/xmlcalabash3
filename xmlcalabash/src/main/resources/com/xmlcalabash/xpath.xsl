@@ -119,6 +119,9 @@
     <xsl:when test="parent::nt:ComparisonExpr/preceding-sibling::nt:VarRef">
       <!-- not a reference to the context item -->
     </xsl:when>      
+    <xsl:when test="ancestor::nt:FunctionCall/parent::nt:SimpleMapExpr">
+      <!-- not a reference to the context item -->
+    </xsl:when>      
     <xsl:otherwise>
       <xsl:sequence select="true()"/>
     </xsl:otherwise>

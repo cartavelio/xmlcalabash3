@@ -3,12 +3,16 @@ package com.xmlcalabash.datamodel
 import com.xmlcalabash.config.StepConfiguration
 import com.xmlcalabash.exceptions.XProcError
 import com.xmlcalabash.util.ValueTemplate
+import net.sf.saxon.expr.flwor.WindowClause
+import net.sf.saxon.expr.parser.RoleDiagnostic
+import net.sf.saxon.s9api.QName
 import net.sf.saxon.s9api.SequenceType
 import net.sf.saxon.s9api.XdmAtomicValue
 import net.sf.saxon.s9api.XdmNode
 import net.sf.saxon.s9api.XdmValue
 import net.sf.saxon.type.BuiltInAtomicType
 import net.sf.saxon.type.StringConverter.StringToUntypedAtomic
+import java.util.function.Supplier
 
 class XProcAvtExpression private constructor(stepConfig: StepConfiguration, val avt: ValueTemplate, asType: SequenceType, values: List<XdmAtomicValue>): XProcExpression(stepConfig, asType, false, values) {
     companion object {
@@ -17,7 +21,8 @@ class XProcAvtExpression private constructor(stepConfig: StepConfiguration, val 
         }
     }
 
-    override fun cast(asType: SequenceType, values: List<XdmAtomicValue>): XProcExpression {
+    override fun cast(name: QName, asType: SequenceType, values: List<XdmAtomicValue>): XProcExpression {
+        // FIXME: what about name?
         if (details.error == null) {
             return avt(stepConfig, avt, asType, values)
         }
@@ -67,13 +72,19 @@ class XProcAvtExpression private constructor(stepConfig: StepConfiguration, val 
 
         if (asType.underlyingSequenceType.primaryType == BuiltInAtomicType.ANY_URI && runtimeConfig.baseUri != null) {
             val value = patchUriValue(this.stepConfig, XdmAtomicValue(sb.toString()))
-            return runtimeConfig.typeUtils.checkType(null, value, asType, values)
+            val role: Supplier<RoleDiagnostic> = Supplier {
+                    RoleDiagnostic(RoleDiagnostic.TEMPLATE_RESULT, "", 0)
+                }
+            return runtimeConfig.typeUtils.checkType(value, asType, values, role)
         }
 
         if (asType !== SequenceType.ANY || values.isNotEmpty()) {
             // This must be an attribute, so treat the value as untyped atomic to begin with
             val value = StringToUntypedAtomic().convert(XdmAtomicValue(sb.toString()).underlyingValue)
-            return runtimeConfig.typeUtils.checkType(null, XdmAtomicValue(value), asType, values)
+            val role: Supplier<RoleDiagnostic> = Supplier {
+                RoleDiagnostic(RoleDiagnostic.TEMPLATE_RESULT, "", 0)
+            }
+            return runtimeConfig.typeUtils.checkType(XdmAtomicValue(value), asType, values, role)
         }
 
         return XdmAtomicValue(sb.toString())

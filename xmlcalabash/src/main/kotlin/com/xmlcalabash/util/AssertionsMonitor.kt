@@ -1,17 +1,17 @@
 package com.xmlcalabash.util
 
+import com.xmlcalabash.api.Monitor
 import com.xmlcalabash.datamodel.DeclareStepInstruction
 import com.xmlcalabash.datamodel.LibraryInstruction
-import com.xmlcalabash.io.MediaType
 import com.xmlcalabash.datamodel.StepDeclaration
 import com.xmlcalabash.datamodel.XProcInstruction
 import com.xmlcalabash.documents.XProcBinaryDocument
 import com.xmlcalabash.documents.XProcDocument
 import com.xmlcalabash.exceptions.XProcError
-import com.xmlcalabash.namespace.*
-import com.xmlcalabash.api.Monitor
 import com.xmlcalabash.exceptions.XProcException
 import com.xmlcalabash.io.DocumentConverter
+import com.xmlcalabash.io.MediaType
+import com.xmlcalabash.namespace.*
 import com.xmlcalabash.runtime.PipelineReceiverProxy
 import com.xmlcalabash.runtime.XProcStepConfiguration
 import com.xmlcalabash.runtime.steps.*
@@ -119,7 +119,7 @@ class AssertionsMonitor(): Monitor {
                 }
 
                 // Small hack to use qnames, these should just be string keys...
-                val map = stepConfig.typeUtils.asMap(stepConfig.typeUtils.forceQNameKeys(value))
+                val map = TypeUtils.asMap(stepConfig.typeUtils.forceQNameKeys(value))
                 for ((name, values) in map) {
                     if (name.namespaceUri != NamespaceUri.NULL) {
                         step.stepConfig.warn { "The cx:assertions port names must be strings: ${assertions}" }

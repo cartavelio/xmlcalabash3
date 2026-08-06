@@ -12,7 +12,8 @@ open class VariableInstruction(parent: XProcInstruction, name: QName, stepConfig
             throw stepConfig.exception(XProcError.xsMissingRequiredAttribute(Ns.select))
         } else {
             if (asType != null) {
-                select = select!!.cast(asType!!)
+                // FIXME: this is a variable not an option
+                select = select!!.cast(name, asType!!)
             } else {
                 asType = stepConfig.typeUtils.parseSequenceType("item()*")
             }

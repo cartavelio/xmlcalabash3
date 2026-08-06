@@ -20,9 +20,11 @@ import com.xmlcalabash.util.AssertionsMonitor
 import com.xmlcalabash.visualizers.Detail
 import com.xmlcalabash.visualizers.Plain
 import com.xmlcalabash.visualizers.Silent
+import net.sf.saxon.expr.parser.RoleDiagnostic
 import net.sf.saxon.s9api.QName
 import net.sf.saxon.s9api.XdmValue
 import java.io.FileOutputStream
+import java.util.function.Supplier
 
 class XProcPipeline internal constructor(val runtime: XProcRuntime, pipeline: CompoundStepModel, val config: XProcStepConfiguration) {
     val stepType = pipeline.stepType
@@ -99,7 +101,10 @@ class XProcPipeline internal constructor(val runtime: XProcRuntime, pipeline: Co
         setOptions.add(name)
 
         val typedValue = try {
-            config.typeUtils.checkType(name, value.value, option.asType, config.inscopeNamespaces, option.values)
+            val role: Supplier<RoleDiagnostic> = Supplier {
+                RoleDiagnostic(RoleDiagnostic.OPTION, name.eqName, 0)
+            }
+            config.typeUtils.checkType(value.value, option.asType, option.values, role)
         } catch (ex: XProcException) {
             throw ex
         } catch (ex: Exception) {

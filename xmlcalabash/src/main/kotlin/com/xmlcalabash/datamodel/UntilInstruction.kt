@@ -33,7 +33,7 @@ class UntilInstruction(parent: XProcInstruction): CompoundLoopDeclaration(parent
         }
 
         val withOption = WithOptionInstruction(this, Ns.test, stepConfig)
-        withOption.select = XProcExpression.avt(stepConfig, test)
+        withOption.select = XProcExpression.optionAvt(stepConfig, Ns.select, test)
         _children.add(0, withOption)
 
         super.elaborateInstructions()

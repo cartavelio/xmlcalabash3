@@ -12,6 +12,7 @@ import com.xmlcalabash.io.DocumentWriter
 import com.xmlcalabash.io.MediaType
 import com.xmlcalabash.namespace.*
 import com.xmlcalabash.util.S9Api
+import com.xmlcalabash.util.TypeUtils
 import com.xmlcalabash.util.UriUtils
 import net.sf.saxon.om.NamespaceUri
 import net.sf.saxon.s9api.*
@@ -458,7 +459,7 @@ class MarshallTest {
             "method" to "xml",
             "omit-xml-declaration" to "true"
         ))
-        doc.properties.setSerialization(stepConfig.typeUtils.asXdmMap(props))
+        doc.properties.setSerialization(TypeUtils.asXdmMap(props))
         doc.properties.set(NsCx.link, XdmAtomicValue("false"))
 
         val converter = DocumentConverter(stepConfig, doc, MediaType.XSLT)
@@ -480,7 +481,7 @@ class MarshallTest {
             "method" to "xml",
             "omit-xml-declaration" to "true"
         ))
-        doc.properties.setSerialization(stepConfig.typeUtils.asXdmMap(props))
+        doc.properties.setSerialization(TypeUtils.asXdmMap(props))
         doc.properties.set(NsCx.link, XdmAtomicValue("false"))
 
         val converter = DocumentConverter(stepConfig, doc, MediaType.HTML)
@@ -703,7 +704,7 @@ class MarshallTest {
             "method" to "xml",
             "omit-xml-declaration" to "true"
         ))
-        doc.properties.setSerialization(stepConfig.typeUtils.asXdmMap(props))
+        doc.properties.setSerialization(TypeUtils.asXdmMap(props))
         doc.properties.set(NsCx.link, XdmAtomicValue("false"))
 
         val converted = DocumentConverter(stepConfig, doc, MediaType.XSLT).convert()
@@ -725,7 +726,7 @@ class MarshallTest {
             "method" to "xml",
             "omit-xml-declaration" to "true"
         ))
-        doc.properties.setSerialization(stepConfig.typeUtils.asXdmMap(props))
+        doc.properties.setSerialization(TypeUtils.asXdmMap(props))
         doc.properties.set(NsCx.link, XdmAtomicValue("false"))
 
         val converted = DocumentConverter(stepConfig, doc, MediaType.HTML).convert()
@@ -746,7 +747,7 @@ class MarshallTest {
             "method" to "xml",
             "omit-xml-declaration" to "true"
         ))
-        doc.properties.setSerialization(stepConfig.typeUtils.asXdmMap(props))
+        doc.properties.setSerialization(TypeUtils.asXdmMap(props))
         doc.properties.set(NsCx.link, XdmAtomicValue("false"))
 
         val converted = DocumentConverter(stepConfig, doc, MediaType.JSON).convert()
@@ -765,7 +766,7 @@ class MarshallTest {
             "method" to "xml",
             "omit-xml-declaration" to "true"
         ))
-        doc.properties.setSerialization(stepConfig.typeUtils.asXdmMap(props))
+        doc.properties.setSerialization(TypeUtils.asXdmMap(props))
         doc.properties.set(NsCx.link, XdmAtomicValue("false"))
 
         val converted = DocumentConverter(stepConfig, doc, MediaType.YAML).convert()
@@ -784,7 +785,7 @@ class MarshallTest {
             "method" to "xml",
             "omit-xml-declaration" to "true"
         ))
-        doc.properties.setSerialization(stepConfig.typeUtils.asXdmMap(props))
+        doc.properties.setSerialization(TypeUtils.asXdmMap(props))
         doc.properties.set(NsCx.link, XdmAtomicValue("false"))
 
         val converted = DocumentConverter(stepConfig, doc, MediaType.TOML).convert()
@@ -803,7 +804,7 @@ class MarshallTest {
             "method" to "xml",
             "omit-xml-declaration" to "true"
         ))
-        doc.properties.setSerialization(stepConfig.typeUtils.asXdmMap(props))
+        doc.properties.setSerialization(TypeUtils.asXdmMap(props))
         doc.properties.set(NsCx.link, XdmAtomicValue("false"))
 
         val converted = DocumentConverter(stepConfig, doc, MediaType.parse("text/arbitrary")).convert()

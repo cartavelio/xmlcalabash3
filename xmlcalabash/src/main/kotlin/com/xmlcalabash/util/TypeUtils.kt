@@ -8,10 +8,9 @@ import com.xmlcalabash.exceptions.XProcException
 import com.xmlcalabash.io.MediaType
 import com.xmlcalabash.namespace.*
 import net.sf.saxon.event.ReceiverOption
-import net.sf.saxon.expr.StaticProperty
+import net.sf.saxon.expr.parser.RoleDiagnostic
 import net.sf.saxon.expr.parser.XPathParser
 import net.sf.saxon.ma.arrays.ArrayItem
-import net.sf.saxon.ma.arrays.ArrayItemType
 import net.sf.saxon.ma.map.MapItem
 import net.sf.saxon.ma.map.MapType
 import net.sf.saxon.om.*
@@ -21,6 +20,22 @@ import net.sf.saxon.sxpath.IndependentContext
 import net.sf.saxon.trans.XPathException
 import net.sf.saxon.type.BuiltInAtomicType
 import net.sf.saxon.value.*
+import java.net.URI
+import java.net.URISyntaxException
+import java.util.function.Supplier
+import kotlin.Boolean
+import kotlin.Exception
+import kotlin.IllegalArgumentException
+import kotlin.RuntimeException
+import kotlin.String
+import kotlin.let
+import kotlin.text.contains
+import kotlin.text.indexOf
+import kotlin.text.split
+import kotlin.text.startsWith
+import kotlin.text.substring
+import kotlin.text.toRegex
+import kotlin.text.trim
 
 class TypeUtils(val context: DocumentContext) {
     companion object {
@@ -53,6 +68,24 @@ class TypeUtils(val context: DocumentContext) {
             var map = XdmMap()
             for ((key, value) in inputMap) {
                 map = map.put(XdmAtomicValue(key), value)
+            }
+            return map
+        }
+
+        fun asXdmMap(inputMap: MapItem): XdmMap {
+            var map = XdmMap()
+            for (pair in inputMap.keyValuePairs()) {
+                var value: XdmValue = XdmEmptySequence.getInstance()
+                val key = XdmAtomicValue(pair.key)
+                for (index in 0 ..< pair.value.length) {
+                    val item = pair.value.itemAt(index)
+                    when (item) {
+                        is NodeInfo -> value = value.append(XdmNode(item))
+                        is GroundedValue -> value = value.append(XdmValue.wrap(item))
+                        else -> throw IllegalArgumentException("Unsupported item type in map conversion")
+                    }
+                }
+                map = map.put(key, value)
             }
             return map
         }
@@ -99,22 +132,15 @@ class TypeUtils(val context: DocumentContext) {
         return parseQName(name, inscopeNamespaces)
     }
 
-    fun parseQName(
-        name: String,
-        inscopeNamespaces: Map<String, NamespaceUri>
-    ): QName {
+    fun parseQName(name: String, inscopeNamespaces: Map<String, NamespaceUri>): QName {
         return parseQName(name, inscopeNamespaces, NamespaceUri.NULL)
     }
 
-    fun parseQName(
-        name: String,
-        inscopeNamespaces: Map<String, NamespaceUri>,
-        defaultNamespace: NamespaceUri
-    ): QName {
+    fun parseQName(name: String, inscopeNamespaces: Map<String, NamespaceUri>, defaultNamespace: NamespaceUri): QName {
         if (name.startsWith("Q{")) {
             val pos = name.indexOf("}")
             if (pos < 0) {
-                throw context.exception(XProcError.Companion.xdInvalidQName(name))
+                throw context.exception(XProcError.xdInvalidQName(name))
             }
             return QName(NamespaceUri.of(name.substring(2, pos)), parseNCName(name.substring(pos + 1)))
         }
@@ -129,7 +155,7 @@ class TypeUtils(val context: DocumentContext) {
             parseNCName(name.substring(pos+1)) // check that the local name is an NCName
             return QName(inscopeNamespaces[prefix], name)
         } else {
-            throw context.exception(XProcError.Companion.xdInvalidPrefix(name, prefix))
+            throw context.exception(XProcError.xdInvalidPrefix(name, prefix))
         }
     }
 
@@ -165,44 +191,6 @@ class TypeUtils(val context: DocumentContext) {
             map[qname] = attr.value
         }
         return map
-    }
-
-    fun asXdmMap(inputMap: Map<QName, XdmValue>): XdmMap {
-        return TypeUtils.asXdmMap(inputMap)
-    }
-
-    fun asGenericXdmMap(inputMap: Map<XdmAtomicValue, XdmValue>): XdmMap {
-        var map = XdmMap()
-        for ((key, value) in inputMap) {
-            map = map.put(key, value)
-        }
-        return map
-    }
-
-    fun asXdmMap(inputMap: MapItem): XdmMap {
-        var map = XdmMap()
-        for (pair in inputMap.keyValuePairs()) {
-            var value: XdmValue = XdmEmptySequence.getInstance()
-            val key = XdmAtomicValue(pair.key)
-            for (index in 0 ..< pair.value.length) {
-                val item = pair.value.itemAt(index)
-                when (item) {
-                    is NodeInfo -> value = value.append(XdmNode(item))
-                    is GroundedValue -> value = value.append(XdmValue.wrap(item))
-                    else -> throw IllegalArgumentException("Unsupported item type in map conversion")
-                }
-            }
-            map = map.put(key, value)
-        }
-        return map
-    }
-
-    fun asMap(inputMap: XdmMap): Map<QName, XdmValue> {
-        return TypeUtils.asMap(inputMap)
-    }
-
-    fun asGenericMap(inputMap: XdmMap): Map<XdmAtomicValue, XdmValue> {
-        return TypeUtils.asGenericMap(inputMap)
     }
 
     fun asXdmArray(inputArray: ArrayItem): XdmArray {
@@ -245,14 +233,14 @@ class TypeUtils(val context: DocumentContext) {
             "RegularExpression" -> return SpecialType.REGULAR_EXPRESSION
             "EQNameList" -> return SpecialType.EQNAME_LIST
             else -> {
-                throw context.exception(XProcError.Companion.xiNotASpecialType(type))
+                throw context.exception(XProcError.xiNotASpecialType(type))
             }
         }
     }
 
     fun parseExcludeInlinePrefixes(prefixes: String): Set<NamespaceUri> {
         if (prefixes.trim() == "") {
-            throw context.exception(XProcError.Companion.xsInvalidExcludePrefix())
+            throw context.exception(XProcError.xsInvalidExcludePrefix())
         }
 
         val uriSet = mutableSetOf<NamespaceUri>()
@@ -266,7 +254,7 @@ class TypeUtils(val context: DocumentContext) {
                 }
                 "#default" -> {
                     if (context.inscopeNamespaces[""] == null) {
-                        throw context.exception(XProcError.Companion.xsNoDefaultNamespace())
+                        throw context.exception(XProcError.xsNoDefaultNamespace())
                     } else {
                         uriSet.add(context.inscopeNamespaces[""]!!)
                     }
@@ -274,7 +262,7 @@ class TypeUtils(val context: DocumentContext) {
                 else -> {
                     val uri = context.inscopeNamespaces[token]
                     if (uri == null) {
-                        throw context.exception(XProcError.Companion.xsInvalidExcludePrefix(token))
+                        throw context.exception(XProcError.xsInvalidExcludePrefix(token))
                     } else {
                         uriSet.add(uri)
                     }
@@ -289,11 +277,10 @@ class TypeUtils(val context: DocumentContext) {
         val values = mutableListOf<XdmAtomicValue>()
         val compiler = context.newXPathCompiler()
         val selector = compiler.compile(text).load()
-        //selector.resourceResolver = context.pipelineConfig.documentManager
         for (value in selector.evaluate().iterator()) {
             when (value) {
                 is XdmAtomicValue -> values.add(value)
-                else -> throw context.exception(XProcError.Companion.xsInvalidValues(value.toString()))
+                else -> throw context.exception(XProcError.xsInvalidValues(value.toString()))
             }
         }
 
@@ -301,10 +288,10 @@ class TypeUtils(val context: DocumentContext) {
     }
 
     fun parseVisibility(visible: String): Visibility {
-        when (visible) {
-            "private" -> return Visibility.PRIVATE
-            "public" -> return Visibility.PUBLIC
-            else -> throw context.exception(XProcError.Companion.xsValueDoesNotSatisfyType(visible, "Visibility"))
+        return when (visible) {
+            "private" -> Visibility.PRIVATE
+            "public" -> Visibility.PUBLIC
+            else -> throw context.exception(XProcError.xsValueDoesNotSatisfyType(visible, "Visibility"))
         }
     }
 
@@ -334,7 +321,7 @@ class TypeUtils(val context: DocumentContext) {
             val st = parser.parseSequenceType(asExpr, icontext)
             return SequenceType.fromUnderlyingSequenceType(context.processor, st)
         } catch (ex: XPathException) {
-            throw context.exception(XProcError.Companion.xsInvalidSequenceType(asExpr), ex)
+            throw context.exception(XProcError.xsInvalidSequenceType(asExpr), ex)
         }
     }
 
@@ -368,411 +355,148 @@ class TypeUtils(val context: DocumentContext) {
         return selector.effectiveBooleanValue()
     }
 
-    fun parseAsType(value: String, type: SequenceType, inscopeNamespaces: Map<String, NamespaceUri>): XdmValue {
+    fun parseAsType(value: String, type: SequenceType, roleSupplier: Supplier<RoleDiagnostic>): XdmValue {
         val compiler = context.newXPathCompiler()
         val exec = compiler.compile(value)
         val selector = exec.load()
         val result = selector.evaluate()
-        return validateAsType(result, type.underlyingSequenceType, inscopeNamespaces)
+        return validateAsType(result, type, roleSupplier)
     }
 
-    fun validateAsType(value: XdmValue, type: net.sf.saxon.value.SequenceType, inscopeNamespaces: Map<String, NamespaceUri>): XdmValue {
-        if (type.cardinality != StaticProperty.EXACTLY_ONE && value.size() > 1) {
-            var seqValue: XdmValue = XdmEmptySequence.getInstance()
-            for (item in value.iterator()) {
-                seqValue = seqValue.append(validateAsType(item, type, inscopeNamespaces))
+    fun checkType(value: XdmValue, sequenceType: SequenceType?, values: List<XdmAtomicValue>, roleSupplier: Supplier<RoleDiagnostic>): XdmValue {
+        var newValue = value
+        if (sequenceType != null) {
+            val code = sequenceType.itemType.underlyingItemType.basicAlphaCode
+
+            if (value === XdmEmptySequence.getInstance()) {
+                if (sequenceType.occurrenceIndicator == OccurrenceIndicator.ZERO
+                    || sequenceType.occurrenceIndicator == OccurrenceIndicator.ZERO_OR_ONE
+                    || sequenceType.occurrenceIndicator == OccurrenceIndicator.ZERO_OR_MORE) {
+                    return value
+                }
+                throw context.exception(XProcError.xdBadType("Empty sequence not allowed"))
             }
-            return seqValue
+
+            // We've got a bit of a hack here. If the input is a string, but the type is a
+            // map or array, attempt to parse the string. For simple atomic values, like strings
+            // or numbers, we don't have to do this
+            newValue = if (value.underlyingValue is StringValue && (code == "FA" || code == "FM")) {
+                parseAsType(value.underlyingValue.stringValue, sequenceType, roleSupplier)
+            } else {
+                validateAsType(value, sequenceType, roleSupplier)
+            }
         }
 
-        if (type.primaryType is ArrayItemType) {
-            return validateAsArray(value, type, inscopeNamespaces)
-        }
-        if (type.primaryType is MapType) {
-            return validateAsMap(value, type, inscopeNamespaces)
-        }
-
-        val values = mutableListOf<XdmValue>()
-        val code = type.primaryType.basicAlphaCode
-        for (item in value) {
-            val itemValue = checkSimpleType(item, code, inscopeNamespaces)
-            values.add(itemValue)
+        if (values.isNotEmpty()) {
+            for (item in newValue) {
+                checkType(item, values)
+            }
         }
 
-        if (values.size == 1) {
-            return values[0]
-        }
-
-        var newValue: XdmValue = XdmEmptySequence.getInstance()
-        for (item in values) {
-            newValue = newValue.append(item)
-        }
         return newValue
     }
 
-    private fun validateAsArray(value: XdmValue, type: net.sf.saxon.value.SequenceType, inscopeNamespaces: Map<String, NamespaceUri>): XdmValue {
-        val memberType = (type.primaryType as ArrayItemType).memberType
-
-        if (value is XdmArray) {
-            val memberList = mutableListOf<XdmValue>()
-            for (index in 0..< value.arrayLength()) {
-                val member = value[index]
-                memberList.add(validateAsType(member, memberType!!, inscopeNamespaces))
+    private fun checkType(value: XdmValue, values: List<XdmAtomicValue>) {
+        for (alt in values) {
+            if (xpathEq(value, alt)) {
+                return
             }
-            return XdmArray(memberList.toTypedArray())
-        } else if (value.underlyingValue is ArrayItem) {
-            val arrayItem = value.underlyingValue as ArrayItem
-            val memberList = mutableListOf<XdmValue>()
-            for (index in 0..< arrayItem.arrayLength()) {
-                val member = arrayItem[index]
-                memberList.add(validateAsType(XdmValue.wrap(member), memberType!!, inscopeNamespaces))
-            }
-            return XdmArray(memberList.toTypedArray())
         }
-        throw XProcError.xdBadType("Cannot convert ${value} to typed array").exception()
+        throw context.exception(XProcError.xdValueNotAllowed(value, values))
     }
 
-    private fun validateAsMap(value: XdmValue, type: net.sf.saxon.value.SequenceType, inscopeNamespaces: Map<String, NamespaceUri>): XdmValue {
-        val keyType = (type.primaryType as MapType).keyType
-        val valueType = (type.primaryType as MapType).valueType
-
-        if (value is XdmMap) {
-            var newValue = XdmMap()
-            for (key in value.keySet()) {
-                val mvalue = value.get(key)
-                val keyValue = checkSimpleType(key, keyType.basicAlphaCode, inscopeNamespaces)
-                val memberValue = validateAsType(mvalue, valueType, inscopeNamespaces)
-                newValue = newValue.put(keyValue as XdmAtomicValue, memberValue)
-            }
-            return newValue
-        } else if (value.underlyingValue is MapItem) {
-            val mapItem = value.underlyingValue as MapItem
-            var newValue = XdmMap()
-            for (pair in mapItem.keyValuePairs()) {
-                val mvalue = pair.value
-                val keyValue = checkSimpleType(XdmAtomicValue(pair.key), keyType.basicAlphaCode, inscopeNamespaces)
-                val memberValue = validateAsType(XdmValue.wrap(mvalue), valueType, inscopeNamespaces)
-                newValue = newValue.put(keyValue as XdmAtomicValue, memberValue)
-            }
-            return newValue
-        }
-        throw XProcError.xdBadType("Cannot convert ${value} to typed map").exception()
-    }
-
-    private fun checkSimpleType(value: XdmValue, code: String, inscopeNamespaces: Map<String, NamespaceUri>): XdmValue {
-        if (value !is XdmAtomicValue) {
-            return value
+    private fun validateAsType(value: XdmValue, type: SequenceType, roleSupplier: Supplier<RoleDiagnostic>): XdmValue {
+        if (promoteToQNameMap(value, type)) {
+            return promoteMap(value)
         }
 
-        var typeName = NsXs.anyAtomicType
-
-        when (code) {
-            "", "A" -> return value
-            "AB" -> {
-                if (value.underlyingValue is BooleanValue) {
+        val ptype = type.underlyingSequenceType.primaryType
+        if (value is XdmAtomicValue) {
+            if (ptype == BuiltInAtomicType.ANY_URI) {
+                if (value.primitiveTypeName == NsXs.anyURI) {
                     return value
                 }
-                typeName = NsXs.boolean
-            }
-
-            "AS" -> {
                 if (value.underlyingValue is StringValue) {
-                    return XdmAtomicValue(value.underlyingValue.stringValue)
+                    try {
+                        return XdmAtomicValue(URI(value.underlyingValue.stringValue))
+                    } catch (ex: URISyntaxException) {
+                        throw context.exception(XProcError.xdInvalidUri(value.underlyingValue.stringValue), ex)
+                    }
                 }
-                typeName = NsXs.string
             }
-            "ASN" -> {
-                typeName = NsXs.normalizedString
-            }
-            "ASNT" -> {
-                typeName = NsXs.token
-            }
-            "ASNTL" -> {
-                typeName = NsXs.language
-            }
-            "ASNTK" -> {
-                typeName = NsXs.NMTOKEN
-            }
-            "ASNTN" -> {
-                typeName = NsXs.name
-            }
-            "ASNTNC" -> {
-                typeName = NsXs.NCName
-            }
-            "ASNTNCI" -> {
-                typeName = NsXs.ID
-            }
-            "ASNTNCE" -> {
-                typeName = NsXs.ENTITY
-            }
-            "ASNTNCR" -> {
-                typeName = NsXs.IDREF
-            }
-            "AQ" -> {
-                if (value.underlyingValue is QNameValue) {
+            if (ptype == BuiltInAtomicType.QNAME) {
+                if (value.primitiveTypeName == NsXs.QName) {
                     return value
                 }
-                return XdmAtomicValue(parseQName(value.stringValue, inscopeNamespaces))
-            }
-
-            "AU" -> {
-                if (value.underlyingValue is AnyURIValue) {
-                    return value
+                if (value.underlyingValue is StringValue) {
+                    val qname = parseQName(value.underlyingValue.stringValue, context.inscopeNamespaces)
+                    return XdmAtomicValue(qname)
                 }
-                typeName = NsXs.anyURI
-            }
-
-            "AA" -> {
-                if (value.underlyingValue is DateValue) {
-                    return value
-                }
-                typeName = NsXs.date
-            }
-
-            "AM" -> {
-                if (value.underlyingValue is DateTimeValue) {
-                    return value
-                }
-                typeName = NsXs.dateTime
-            }
-
-            "AMP" -> {
-                if (value.underlyingValue is DateTimeValue) {
-                    return value
-                }
-                typeName = NsXs.dateTimeStamp
-            }
-
-            "AT" -> {
-                if (value.underlyingValue is TimeValue) {
-                    return value
-                }
-                typeName = NsXs.time
-            }
-
-            "AR" -> {
-                if (value.underlyingValue is DurationValue) {
-                    return value
-                }
-                typeName = NsXs.duration
-            }
-
-            "ARD" -> {
-                if (value.underlyingValue is DayTimeDurationValue) {
-                    return value
-                }
-                typeName = NsXs.dayTimeDuration
-            }
-
-            "ARY" -> {
-                if (value.underlyingValue is YearMonthDurationValue) {
-                    return value
-                }
-                typeName = NsXs.yearMonthDuration
-            }
-
-            "AG" -> {
-                if (value.underlyingValue is GYearValue) {
-                    return value
-                }
-                typeName = NsXs.gYear
-            }
-
-            "AH" -> {
-                if (value.underlyingValue is GYearMonthValue) {
-                    return value
-                }
-                typeName = NsXs.gYearMonth
-            }
-
-            "AI" -> {
-                if (value.underlyingValue is GMonthValue) {
-                    return value
-                }
-                typeName = NsXs.gMonth
-            }
-
-            "AJ" -> {
-                if (value.underlyingValue is GMonthDayValue) {
-                    return value
-                }
-                typeName = NsXs.gMonthDay
-            }
-
-            "AK" -> {
-                if (value.underlyingValue is GDayValue) {
-                    return value
-                }
-                typeName = NsXs.gDay
-            }
-
-            "AD" -> {
-                if (value.underlyingValue is DecimalValue) {
-                    return value
-                }
-                typeName = NsXs.decimal
-            }
-
-            "ADI" -> {
-                if (value.underlyingValue is Int64Value) {
-                    return value
-                }
-                typeName = NsXs.integer
-            }
-
-            "ADIN" -> {
-                val uvalue = value.underlyingValue
-                if (uvalue is Int64Value && uvalue.longValue() <= 0) {
-                    return value
-                }
-                typeName = NsXs.nonPositiveInteger
-            }
-
-            "ADINN" -> {
-                val uvalue = value.underlyingValue
-                if (uvalue is Int64Value && uvalue.longValue() < 0) {
-                    return value
-                }
-                typeName = NsXs.negativeInteger
-            }
-
-            "ADIP" -> {
-                val uvalue = value.underlyingValue
-                if (uvalue is Int64Value && uvalue.longValue() >= 0) {
-                    return value
-                }
-                typeName = NsXs.nonNegativeInteger
-            }
-
-            "ADIPP" -> {
-                val uvalue = value.underlyingValue
-                if (uvalue is Int64Value && uvalue.longValue() > 0) {
-                    return value
-                }
-                typeName = NsXs.positiveInteger
-            }
-
-            "ADIPL" -> {
-                val uvalue = value.underlyingValue
-                if (uvalue is Int64Value && uvalue.longValue() >= 0) {
-                    return value
-                }
-                typeName = NsXs.unsignedLong
-            }
-
-            "ADIPLI" -> {
-                val uvalue = value.underlyingValue
-                if (uvalue is Int64Value && uvalue.longValue() >= 0 && uvalue.longValue() < 65536) {
-                    return value
-                }
-                typeName = NsXs.unsignedInt
-            }
-
-            "ADIPLIS" -> {
-                val uvalue = value.underlyingValue
-                if (uvalue is Int64Value && uvalue.longValue() >= 0 && uvalue.longValue() < 32768) {
-                    return value
-                }
-                typeName = NsXs.unsignedShort
-            }
-
-            "ADIPLISB" -> {
-                val uvalue = value.underlyingValue
-                if (uvalue is Int64Value && uvalue.longValue() >= 0 && uvalue.longValue() < 256) {
-                    return value
-                }
-                typeName = NsXs.unsignedByte
-            }
-
-            "ADIL" -> {
-                val uvalue = value.underlyingValue
-                if (uvalue is Int64Value) {
-                    return value
-                }
-                typeName = NsXs.long
-            }
-
-            "ADILI" -> {
-                val uvalue = value.underlyingValue
-                if (uvalue is Int64Value && uvalue.longValue() >= -65536 && uvalue.longValue() < 65536) {
-                    return value
-                }
-                typeName = NsXs.int
-            }
-
-            "ADILIS" -> {
-                val uvalue = value.underlyingValue
-                if (uvalue is Int64Value && uvalue.longValue() >= -32768 && uvalue.longValue() < 32768) {
-                    return value
-                }
-                typeName = NsXs.short
-            }
-
-            "ADILISB" -> {
-                val uvalue = value.underlyingValue
-                if (uvalue is Int64Value && uvalue.longValue() >= -128 && uvalue.longValue() < 128) {
-                    return value
-                }
-                typeName = NsXs.byte
-            }
-
-            "AO" -> {
-                val uvalue = value.underlyingValue
-                if (uvalue is DoubleValue) {
-                    return value
-                }
-                typeName = NsXs.double
-            }
-
-            "AF" -> {
-                val uvalue = value.underlyingValue
-                if (uvalue is FloatValue) {
-                    return value
-                }
-                typeName = NsXs.float
-            }
-
-            "A2" -> {
-                val uvalue = value.underlyingValue
-                if (uvalue is Base64BinaryValue) {
-                    return value
-                }
-                typeName = NsXs.base64Binary
-            }
-
-            "AX" -> {
-                val uvalue = value.underlyingValue
-                if (uvalue is HexBinaryValue) {
-                    return value
-                }
-                typeName = NsXs.hexBinary
-            }
-
-            "AZ" -> {
-                typeName = NsXs.untypedAtomic
             }
         }
 
-        //val itemType = itemTypeFactory.getAtomicType(typeName)
-        return xpathPromote(value, typeName)
+
+        val th = context.processor.underlyingConfiguration.typeHierarchy
+        try {
+            val result = th.applyFunctionConversionRules(value.underlyingValue,
+                type.underlyingSequenceType, roleSupplier, context.location.asSaxonLocation())
+            return XdmValue.wrap(result)
+        } catch (ex: Exception) {
+            throw context.exception(XProcError.xdBadType(value.toString(), type.underlyingSequenceType.primaryType.toExportString()), ex)
+        }
     }
 
-    fun xpathInstanceOf(value: XdmValue, type: QName): Boolean {
-        if (type.namespaceUri != NsXs.namespace) {
-            throw context.exception(XProcError.Companion.xiImpossible("Attempt to cast to non-xs type"))
+    private fun promoteToQNameMap(value: XdmValue, type: SequenceType): Boolean {
+        if (type.underlyingSequenceType.primaryType !is MapType) {
+            return false
         }
 
-        val compiler = context.newXPathCompiler()
-        compiler.declareVariable(vara)
-        val exec = compiler.compile("\$a instance of Q{${NsXs.namespace}}${type.localName}")
-        val selector = exec.load()
-        selector.setVariable(vara, value)
-        return selector.effectiveBooleanValue()
+        var promote = false
+        for (item in value.iterator()) {
+            if (item is XdmMap) {
+                val mapType = type.underlyingSequenceType.primaryType as MapType
+                if (mapType.keyType == BuiltInAtomicType.QNAME) {
+                    for (key in item.keySet()) {
+                        if (key.underlyingValue !is StringValue && key.underlyingValue !is QNameValue) {
+                            return false
+                        }
+                    }
+                    promote = true
+                }
+            } else {
+                return false
+            }
+        }
+
+        return promote
+    }
+
+    private fun promoteMap(value: XdmValue): XdmValue {
+        var newValue: XdmValue = XdmEmptySequence.getInstance()
+
+        for (item in value.iterator()) {
+            item as XdmMap
+            var newMap: XdmMap = XdmMap()
+            for (key in item.keySet()) {
+                if (key.underlyingValue is QNameValue) {
+                    newMap = newMap.put(key, item.get(key))
+                } else {
+                    val qkey = parseQName(key.underlyingValue.stringValue, context.inscopeNamespaces)
+                    newMap = newMap.put(XdmAtomicValue(qkey), item.get(key))
+                }
+            }
+            if (value.size() == 1) {
+                return newMap
+            }
+            newValue = newValue.append(newMap)
+        }
+
+        return newValue
     }
 
     fun xpathCastAs(value: XdmValue, type: QName): XdmValue {
         if (type.namespaceUri != NsXs.namespace) {
-            throw context.exception(XProcError.Companion.xiImpossible("Attempt to cast to non-xs type"))
+            throw context.exception(XProcError.xiImpossible("Attempt to cast to non-xs type"))
         }
 
         val compiler = context.newXPathCompiler()
@@ -785,7 +509,7 @@ class TypeUtils(val context: DocumentContext) {
 
     fun xpathTreatAs(value: XdmValue, type: QName): XdmValue {
         if (type.namespaceUri != NsXs.namespace) {
-            throw context.exception(XProcError.Companion.xiImpossible("Attempt to cast to non-xs type"))
+            throw context.exception(XProcError.xiImpossible("Attempt to treat as non-xs type"))
         }
 
         val compiler = context.newXPathCompiler()
@@ -796,16 +520,16 @@ class TypeUtils(val context: DocumentContext) {
         try {
             return selector.evaluate()
         } catch (ex: Exception) {
-            throw context.exception(XProcError.Companion.xdBadType(ex.message ?: ""), ex)
+            throw context.exception(XProcError.xdBadType(ex.message ?: ""), ex)
         }
     }
 
     fun xpathPromote(value: XdmValue, type: QName): XdmValue {
         if (type.namespaceUri != NsXs.namespace) {
-            throw context.exception(XProcError.Companion.xiImpossible("Attempt to cast to non-xs type"))
+            throw context.exception(XProcError.xiImpossible("Attempt to promote to non-xs type"))
         }
         if (value.underlyingValue !is AtomicValue && value != XdmEmptySequence.getInstance()) {
-            throw context.exception(XProcError.Companion.xiImpossible("Attempt to promote non-atomic: ${value}"))
+            throw context.exception(XProcError.xiImpossible("Attempt to promote non-atomic: ${value}"))
         }
 
         val curType = (value.underlyingValue as AtomicValue).primitiveType
@@ -845,7 +569,7 @@ class TypeUtils(val context: DocumentContext) {
             val qname = when (value.primitiveTypeName) {
                 NsXs.string, NsXs.untypedAtomic -> XdmAtomicValue(parseQName(value.stringValue, inscopeNamespaces))
                 NsXs.QName -> value
-                else -> throw context.exception(XProcError.Companion.xdBadType(value.stringValue, xsdtype))
+                else -> throw context.exception(XProcError.xdBadType(value.stringValue, xsdtype))
             }
             return qname
         }
@@ -856,9 +580,9 @@ class TypeUtils(val context: DocumentContext) {
             when (ex) {
                 is SaxonApiException -> {
                     if (ex.message!!.contains("Invalid URI")) {
-                        throw context.exception(XProcError.Companion.xdInvalidUri(value.stringValue))
+                        throw context.exception(XProcError.xdInvalidUri(value.stringValue))
                     }
-                    throw context.exception(XProcError.Companion.xdBadType(value.stringValue, xsdtype))
+                    throw context.exception(XProcError.xdBadType(value.stringValue, xsdtype))
 
                 }
                 else -> throw ex
@@ -866,59 +590,11 @@ class TypeUtils(val context: DocumentContext) {
         }
     }
 
-    fun checkType(varName: QName?, value: XdmValue, sequenceType: SequenceType?, values: List<XdmAtomicValue>): XdmValue {
-        return checkType(varName, value, sequenceType, context.inscopeNamespaces, values)
-    }
-
-    fun checkType(varName: QName?, value: XdmValue, sequenceType: SequenceType?, inscopeNamespaces: Map<String, NamespaceUri>, values: List<XdmAtomicValue>): XdmValue {
-        var newValue = value
-        if (sequenceType != null) {
-            val code = sequenceType.itemType.underlyingItemType.basicAlphaCode
-
-            if (value === XdmEmptySequence.getInstance()) {
-                if (sequenceType.occurrenceIndicator == OccurrenceIndicator.ZERO
-                    || sequenceType.occurrenceIndicator == OccurrenceIndicator.ZERO_OR_ONE
-                    || sequenceType.occurrenceIndicator == OccurrenceIndicator.ZERO_OR_MORE) {
-                    return value
-                }
-                throw context.exception(XProcError.Companion.xdBadType("Empty sequence not allowed"))
-            }
-
-            // We've got a bit of a hack here. If the input is a string, but the type is a
-            // map or array, attempt to parse the string. For simple atomic values, like strings
-            // or numbers, we don't have to do this
-            newValue = if (value.underlyingValue is StringValue && (code == "FA" || code == "FM")) {
-                parseAsType(value.underlyingValue.stringValue, sequenceType, inscopeNamespaces)
-            } else {
-                validateAsType(value, sequenceType.underlyingSequenceType, inscopeNamespaces)
-            }
-        }
-
-        if (values.isNotEmpty()) {
-            for (item in newValue) {
-                checkType(item, values)
-            }
-        }
-
-        return newValue
-    }
-
-    private fun checkType(value: XdmValue, values: List<XdmAtomicValue>) {
-        for (alt in values) {
-            if (xpathEq(value, alt)) {
-                return
-            }
-        }
-        throw context.exception(XProcError.Companion.xdValueNotAllowed(value, values))
-    }
-
     fun forceQNameKeys(inputMap: MapItem): XdmMap {
         return forceQNameKeys(inputMap, context.inscopeNamespaces)
     }
 
-    fun forceQNameKeys(
-        inputMap: MapItem,
-        inscopeNamespaces: Map<String, NamespaceUri>
+    fun forceQNameKeys(inputMap: MapItem, inscopeNamespaces: Map<String, NamespaceUri>
     ): XdmMap {
         var map = XdmMap()
         for (pair in inputMap.keyValuePairs()) {
@@ -946,9 +622,7 @@ class TypeUtils(val context: DocumentContext) {
         return forceQNameKeys(inputMap, context.inscopeNamespaces)
     }
 
-    fun forceQNameKeys(
-        inputMap: XdmMap,
-        inscopeNamespaces: Map<String, NamespaceUri>
+    fun forceQNameKeys(inputMap: XdmMap, inscopeNamespaces: Map<String, NamespaceUri>
     ): XdmMap {
         var map = XdmMap()
         for (key in inputMap.keySet()) {
@@ -971,13 +645,13 @@ class TypeUtils(val context: DocumentContext) {
                         if (ex.error.code == NsErr.xd(36)) {
                             val name = ex.error.details.getOrNull(0)
                             if (name is String) {
-                                throw context.exception(XProcError.Companion.xdInvalidSerialization(name))
+                                throw context.exception(XProcError.xdInvalidSerialization(name))
                             }
-                            throw context.exception(XProcError.Companion.xdInvalidSerialization())
+                            throw context.exception(XProcError.xdInvalidSerialization())
                         }
                     }
                 } else {
-                    throw context.exception(XProcError.Companion.xdInvalidSerialization())
+                    throw context.exception(XProcError.xdInvalidSerialization())
                 }
             } else {
                 map = map.put(XdmAtomicValue(mapkey), value)
@@ -986,7 +660,7 @@ class TypeUtils(val context: DocumentContext) {
         return map
     }
 
-    fun QNameFromStructuredQName(qname: StructuredQName): QName {
+    fun getQNameFromStructuredQName(qname: StructuredQName): QName {
         if (qname.prefix == "") {
             return QName(qname.namespaceUri, qname.localPart)
         }

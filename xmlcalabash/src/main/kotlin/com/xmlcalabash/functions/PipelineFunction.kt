@@ -3,14 +3,10 @@ package com.xmlcalabash.functions
 import com.xmlcalabash.datamodel.*
 import com.xmlcalabash.documents.XProcBinaryDocument
 import com.xmlcalabash.documents.XProcDocument
-import com.xmlcalabash.exceptions.XProcError
 import com.xmlcalabash.exceptions.XProcException
 import com.xmlcalabash.exceptions.XProcUserError
 import com.xmlcalabash.runtime.XProcRuntime
-import com.xmlcalabash.util.BufferingReceiver
-import com.xmlcalabash.util.MediaClassification
-import com.xmlcalabash.util.S9Api
-import com.xmlcalabash.util.SaxonTreeBuilder
+import com.xmlcalabash.util.*
 import net.sf.saxon.expr.Expression
 import net.sf.saxon.expr.XPathContext
 import net.sf.saxon.lib.ExtensionFunctionCall
@@ -22,20 +18,11 @@ import net.sf.saxon.om.GroundedValue
 import net.sf.saxon.om.NodeInfo
 import net.sf.saxon.om.Sequence
 import net.sf.saxon.om.StructuredQName
-import net.sf.saxon.s9api.HostLanguage
+import net.sf.saxon.s9api.*
 import net.sf.saxon.s9api.Location
-import net.sf.saxon.s9api.QName
-import net.sf.saxon.s9api.XdmAtomicValue
-import net.sf.saxon.s9api.XdmEmptySequence
-import net.sf.saxon.s9api.XdmMap
-import net.sf.saxon.s9api.XdmNode
-import net.sf.saxon.s9api.XdmNodeKind
-import net.sf.saxon.s9api.XdmValue
-import net.sf.saxon.s9api.XmlProcessingError
 import net.sf.saxon.trans.XPathException
 import net.sf.saxon.type.BuiltInAtomicType
 import net.sf.saxon.value.Cardinality
-import net.sf.saxon.value.EmptySequence
 import net.sf.saxon.value.SequenceType
 
 class PipelineFunction(private val decl: DeclareStepInstruction): ExtensionFunctionDefinition() {
@@ -157,7 +144,7 @@ class PipelineFunction(private val decl: DeclareStepInstruction): ExtensionFunct
                                 }
 
                                 is MapItem -> {
-                                    val map = decl.stepConfig.typeUtils.asXdmMap(item)
+                                    val map = TypeUtils.asXdmMap(item)
                                     val doc = XProcDocument.ofValue(map, decl.stepConfig)
                                     exec.input(input.port, doc)
                                 }
@@ -181,7 +168,7 @@ class PipelineFunction(private val decl: DeclareStepInstruction): ExtensionFunct
                     if (sequences.size > inputs.size) {
                         val item = sequences.last()
                         if (item is MapItem) {
-                            val map = decl.stepConfig.typeUtils.asMap(decl.stepConfig.typeUtils.forceQNameKeys(item))
+                            val map = TypeUtils.asMap(decl.stepConfig.typeUtils.forceQNameKeys(item))
                             for ((name, value) in map) {
                                 exec.option(name, XProcDocument.ofValue(value, decl.stepConfig))
                             }

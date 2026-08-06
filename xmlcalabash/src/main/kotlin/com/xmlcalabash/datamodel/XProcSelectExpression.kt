@@ -5,11 +5,15 @@ import com.xmlcalabash.exceptions.XProcError
 import com.xmlcalabash.exceptions.XProcException
 import com.xmlcalabash.namespace.NsErr
 import com.xmlcalabash.util.XProcCollectionFinder
+import com.xmlcalabash.util.XProcRoleDiagnostic
+import net.sf.saxon.expr.parser.RoleDiagnostic
+import net.sf.saxon.s9api.QName
 import net.sf.saxon.s9api.SaxonApiException
 import net.sf.saxon.s9api.SequenceType
 import net.sf.saxon.s9api.XdmAtomicValue
 import net.sf.saxon.s9api.XdmValue
 import net.sf.saxon.type.BuiltInAtomicType
+import java.util.function.Supplier
 
 class XProcSelectExpression private constructor(stepConfig: StepConfiguration, val select: String, asType: SequenceType, collection: Boolean, values: List<XdmAtomicValue>): XProcExpression(stepConfig, asType, collection, values) {
     companion object {
@@ -21,8 +25,8 @@ class XProcSelectExpression private constructor(stepConfig: StepConfiguration, v
     internal var shownSyntaxWarning = false
     internal var requiresValue = false
 
-    override fun cast(asType: SequenceType, values: List<XdmAtomicValue>): XProcExpression {
-        return select(stepConfig, select, asType, collection, values, !shownSyntaxWarning)
+    override fun cast(name: QName, asType: SequenceType, values: List<XdmAtomicValue>): XProcExpression {
+        return optionInitializer(stepConfig, name, select, asType, collection, values, !shownSyntaxWarning)
     }
 
     override fun xevaluate(runtimeConfig: StepConfiguration): () -> XdmValue {
@@ -90,7 +94,7 @@ class XProcSelectExpression private constructor(stepConfig: StepConfiguration, v
             result = patchUriValue(this.stepConfig, result)
 
             try {
-                return runtimeConfig.typeUtils.checkType(null, result, asType, values)
+                return runtimeConfig.typeUtils.checkType(result, asType, values, roleSupplier!!)
             } catch (ex: XProcException) {
                 if (ex.error.code == NsErr.xd(36) && asType.underlyingSequenceType.primaryType == BuiltInAtomicType.QNAME) {
                     throw ex.error.with(NsErr.xd(61)).exception()

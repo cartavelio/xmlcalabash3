@@ -4,6 +4,7 @@ import com.xmlcalabash.config.StepConfiguration
 import com.xmlcalabash.documents.XProcDocument
 import com.xmlcalabash.runtime.steps.AbstractStep
 import com.xmlcalabash.runtime.steps.CompoundStep
+import com.xmlcalabash.util.TypeUtils
 import net.sf.saxon.om.GroundedValue
 import net.sf.saxon.s9api.QName
 import net.sf.saxon.s9api.XdmMap
@@ -62,7 +63,7 @@ open class XProcExecutionContext(val stepConfig: StepConfiguration) {
                     properties[item] = mutableListOf()
                 }
                 //println("Add ${item} to ${this}; ${doc.properties.asMap().size}")
-                properties[item]!!.add(stepConfig.typeUtils.asXdmMap(doc.properties.asMap()))
+                properties[item]!!.add(TypeUtils.asXdmMap(doc.properties.asMap()))
             }
         }
     }

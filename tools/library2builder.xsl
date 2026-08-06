@@ -160,7 +160,7 @@
 
   <xsl:if test="@select">
     <xsl:variable name="expr" select="replace(@select, '&quot;', '\\&quot;') => replace('\$', '\\\$')"/>
-    <xsl:text>        option.select = XProcExpression.select(stepConfig, "{$expr}"){$nl}</xsl:text>
+    <xsl:text>        option.select = XProcExpression.optionInitializer(stepConfig, option.name, "{$expr}"){$nl}</xsl:text>
   </xsl:if>
 
   <xsl:if test="@as">

@@ -76,27 +76,27 @@ open class OptionInstruction(parent: XProcInstruction, name: QName, stepConfig: 
 
             if (required == true) {
                 if (!(parent as DeclareStepInstruction).isAtomic) {
-                    select = XProcExpression.select(stepConfig,
+                    select = XProcExpression.optionInitializer(stepConfig, name,
                         "Q{http://xmlcalabash.com/ns/extensions}error('static', 18, 1, Q{http://www.w3.org/2005/xpath-functions}QName('${name.namespaceUri}', '${lexical}'))",
                         SequenceType.ANY, false)
                     (select as XProcSelectExpression).requiresValue = true
                 }
             } else {
                 if (static && stepConfig.staticBindings.contains(name)) {
-                    select = XProcExpression.constant(stepConfig, stepConfig.staticBindings[name]!!, asType ?: SequenceType.ANY, values)
+                    select = XProcExpression.optionConstantInitializer(stepConfig, name, stepConfig.staticBindings[name]!!, asType ?: SequenceType.ANY, values)
                 } else {
                     val type = asType
                     if (type != null) {
                         if (type.occurrenceIndicator in listOf(OccurrenceIndicator.ONE, OccurrenceIndicator.ONE_OR_MORE)) {
                             // If an empty sequence isn't allowed here, make sure it will fail unless an option is provided at runtime
-                            select = XProcExpression.select(stepConfig,
+                            select = XProcExpression.optionInitializer(stepConfig, name,
                                 "Q{http://xmlcalabash.com/ns/extensions}error('dynamic', 36, 7, Q{http://www.w3.org/2005/xpath-functions}QName('${name.namespaceUri}', '${lexical}'))",
                                 SequenceType.ANY, false)
                         } else {
-                            select = XProcExpression.constant(stepConfig, XdmEmptySequence.getInstance(), type, values)
+                            select = XProcExpression.optionConstantInitializer(stepConfig, name, XdmEmptySequence.getInstance(), type, values)
                         }
                     } else {
-                        select = XProcExpression.constant(stepConfig, XdmEmptySequence.getInstance(), SequenceType.ANY, values)
+                        select = XProcExpression.optionConstantInitializer(stepConfig, name, XdmEmptySequence.getInstance(), SequenceType.ANY, values)
                     }
                 }
 
@@ -106,7 +106,7 @@ open class OptionInstruction(parent: XProcInstruction, name: QName, stepConfig: 
                 throw stepConfig.exception(XProcError.xsRequiredAndDefaulted(name))
             }
             asType = asType ?: stepConfig.typeUtils.parseSequenceType("item()*")
-            select = select!!.cast(asType!!, values)
+            select = select!!.cast(name, asType!!, values)
         }
 
         // If an option contains variable references, they can only be to preceding options

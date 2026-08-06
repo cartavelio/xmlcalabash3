@@ -14,9 +14,13 @@ import com.xmlcalabash.namespace.NsP
 import com.xmlcalabash.runtime.parameters.ExpressionStepParameters
 import com.xmlcalabash.steps.AbstractAtomicStep
 import com.xmlcalabash.util.UriUtils
+import net.sf.saxon.expr.parser.RoleDiagnostic
 import net.sf.saxon.s9api.*
+import net.sf.saxon.type.AtomicType
 import net.sf.saxon.type.BuiltInAtomicType
+import net.sf.saxon.type.StringConverter
 import org.apache.logging.log4j.kotlin.logger
+import java.util.function.Supplier
 
 open class ExpressionStep(val params: ExpressionStepParameters): AbstractAtomicStep() {
     private object LockObject
@@ -65,10 +69,25 @@ open class ExpressionStep(val params: ExpressionStepParameters): AbstractAtomicS
         // some of those may have been provided at runtime...
         for ((name, option) in params.options) {
             if (name in options) {
-                val value = options[name]!!.value
-                stepConfig.typeUtils.checkType(name, value, option.asType, option.values)
-                logger.debug { "  ${name} = ${value}" }
-                expression.setBinding(name, value)
+                val role: Supplier<RoleDiagnostic> = Supplier {
+                    RoleDiagnostic(RoleDiagnostic.OPTION, name.eqName, 0)
+                }
+                if (option.asType.itemType.underlyingItemType is AtomicType) {
+                    val value = if (options[name]!!.value is XdmNode) {
+                        val svalue = XdmAtomicValue((options[name]!!.value as XdmNode).stringValue).underlyingValue
+                        XdmAtomicValue(StringConverter.StringToUntypedAtomic().convert(svalue))
+                    } else {
+                        options[name]!!.value
+                    }
+                    val cvalue = stepConfig.typeUtils.checkType(value, option.asType, option.values, role)
+                    logger.debug { "  ${name} = ${cvalue}" }
+                    expression.setBinding(name, cvalue)
+                } else {
+                    val value = options[name]!!.value
+                    stepConfig.typeUtils.checkType(value, option.asType, option.values, role)
+                    logger.debug { "  ${name} = ${value}" }
+                    expression.setBinding(name, value)
+                }
             } else {
                 val value = option.staticValue!!.evaluate(stepConfig)
                 logger.debug { "  ${name} = ${value}" }

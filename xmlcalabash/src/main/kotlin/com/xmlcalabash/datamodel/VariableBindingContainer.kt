@@ -1,6 +1,7 @@
 package com.xmlcalabash.datamodel
 
 import com.xmlcalabash.exceptions.XProcError
+import com.xmlcalabash.namespace.Ns
 import net.sf.saxon.s9api.QName
 import net.sf.saxon.s9api.SequenceType
 
@@ -46,7 +47,7 @@ abstract class VariableBindingContainer(parent: XProcInstruction, val name: QNam
             if (value == null) {
                 _href = null
             } else {
-                _href = value.cast(stepConfig.typeUtils.parseXsSequenceType("xs:anyURI"))
+                _href = value.cast(Ns.href, stepConfig.typeUtils.parseXsSequenceType("xs:anyURI"))
             }
         }
 

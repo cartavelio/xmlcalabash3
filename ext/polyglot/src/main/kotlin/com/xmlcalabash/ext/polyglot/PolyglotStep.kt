@@ -8,6 +8,7 @@ import com.xmlcalabash.io.DocumentLoader
 import com.xmlcalabash.io.DocumentWriter
 import com.xmlcalabash.namespace.Ns
 import com.xmlcalabash.steps.AbstractAtomicStep
+import com.xmlcalabash.util.TypeUtils
 import net.sf.saxon.om.NamespaceUri
 import net.sf.saxon.s9api.*
 import net.sf.saxon.value.*
@@ -148,7 +149,7 @@ class PolyglotStep(val stepLanguage: String): AbstractAtomicStep() {
                 ns_environment -> {
                     if (value is XdmMap) {
                         val envMap = mutableMapOf<String, String>()
-                        val map = stepConfig.typeUtils.asGenericMap(value)
+                        val map = TypeUtils.asGenericMap(value)
                         for ((key, value) in map) {
                             envMap[key.stringValue] = value.underlyingValue.stringValue
                         }

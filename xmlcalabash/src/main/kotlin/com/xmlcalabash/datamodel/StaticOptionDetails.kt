@@ -37,7 +37,7 @@ class StaticOptionDetails(val stepConfig: StepConfiguration, val name: QName, va
             }
         }
 
-        _staticValue = XProcExpression.constant(stepConfig, value)
+        _staticValue = XProcExpression.optionConstantInitializer(stepConfig, name, value)
     }
 
     constructor(binding: OptionInstruction): this(binding.stepConfig, binding.name, binding.asType ?: SequenceType.ANY, binding.values, binding.select!!)

@@ -149,13 +149,13 @@ open class AtomicStepInstruction(parent: XProcInstruction, instructionType: QNam
 
                 if (opt.initializer != null) {
                     if (option.asType == null) {
-                        opt.select = XProcExpression.avt(stepConfig, opt.initializer!!)
+                        opt.select = XProcExpression.optionAvt(stepConfig, opt.name, opt.initializer!!)
                     } else {
                         val stype = option.asType!!.itemType.underlyingItemType
                         if (stype is MapType || stype is ArrayType) {
-                            opt._select = XProcExpression.select(stepConfig, opt.initializer!!, option.asType!!, option.collection == true, option.values)
+                            opt._select = XProcExpression.optionInitializer(stepConfig, opt.name,opt.initializer!!, option.asType!!, option.collection == true, option.values)
                         } else {
-                            opt._select = XProcExpression.avt(stepConfig, opt.initializer!!, option.asType!!, option.values)
+                            opt._select = XProcExpression.optionAvt(stepConfig, opt.name, opt.initializer!!, option.asType!!, option.values)
                         }
                     }
                     opt.initializer = null
@@ -169,7 +169,7 @@ open class AtomicStepInstruction(parent: XProcInstruction, instructionType: QNam
                         // If the step isn't atomic, the p:option expressions in the subpipeline
                         // will be evaluated to work out any unspecified options.
                         val opt = withOption(option.name)
-                        opt.select = option.select ?: XProcExpression.select(stepConfig, "()", SequenceType.ANY, false)
+                        opt.select = option.select ?: XProcExpression.optionInitializer(stepConfig, opt.name, "()", SequenceType.ANY, false)
                         opt.optionValues = option.values
                         opt.asType = option.asType
                         opt.specialType = option.specialType
@@ -186,7 +186,7 @@ open class AtomicStepInstruction(parent: XProcInstruction, instructionType: QNam
     }
 
     open fun withOption(name: QName, value: String): WithOptionInstruction {
-        return withOption(name, XProcExpression.constant(stepConfig, XdmAtomicValue(value)))
+        return withOption(name, XProcExpression.optionConstantInitializer(stepConfig, name, XdmAtomicValue(value)))
     }
 
     open fun withOption(name: QName, expr: XProcExpression?, fromShortcut: Boolean = false): WithOptionInstruction {

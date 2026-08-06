@@ -8,6 +8,7 @@ import com.xmlcalabash.namespace.Ns
 import com.xmlcalabash.namespace.NsXs
 import com.xmlcalabash.steps.AbstractAtomicStep
 import com.xmlcalabash.util.MediaClassification
+import com.xmlcalabash.util.TypeUtils
 import com.xmlcalabash.util.UriUtils
 import io.pebbletemplates.pebble.PebbleEngine
 import io.pebbletemplates.pebble.loader.FileLoader
@@ -99,7 +100,7 @@ class PebbleStep(): AbstractAtomicStep() {
     }
 
     private fun constructContext(context: MutableMap<String,Any>, map: XdmMap) {
-        val kmap = stepConfig.typeUtils.asGenericMap(map)
+        val kmap = TypeUtils.asGenericMap(map)
         for ((mkey, value) in kmap) {
             val key = when (mkey.primitiveTypeName) {
                 NsXs.string -> {

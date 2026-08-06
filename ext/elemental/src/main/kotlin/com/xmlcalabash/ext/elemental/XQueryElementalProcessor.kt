@@ -12,13 +12,9 @@ import com.xmlcalabash.runtime.api.Receiver
 import com.xmlcalabash.runtime.parameters.RuntimeStepParameters
 import com.xmlcalabash.spi.XQueryProcessor
 import com.xmlcalabash.util.SaxonTreeBuilder
+import com.xmlcalabash.util.TypeUtils
 import net.sf.saxon.om.NamespaceUri
-import net.sf.saxon.s9api.QName
-import net.sf.saxon.s9api.XdmArray
-import net.sf.saxon.s9api.XdmAtomicValue
-import net.sf.saxon.s9api.XdmMap
-import net.sf.saxon.s9api.XdmNode
-import net.sf.saxon.s9api.XdmValue
+import net.sf.saxon.s9api.*
 import java.io.ByteArrayOutputStream
 import java.net.URI
 import java.nio.charset.StandardCharsets
@@ -90,7 +86,7 @@ class XQueryElementalProcessor(): XQueryProcessor {
 
         if (NsCx.query in parameters) {
             val qparam = stepConfig.typeUtils.forceQNameKeys(parameters[NsCx.query] as XdmMap)
-            for ((name, value) in stepConfig.typeUtils.asMap(qparam)) {
+            for ((name, value) in TypeUtils.asMap(qparam)) {
                 qparameters[name] = value.underlyingValue.stringValue
             }
         }
@@ -196,7 +192,7 @@ class XQueryElementalProcessor(): XQueryProcessor {
 
         if (NsCx.properties in parameters) {
             val qprop = stepConfig.typeUtils.forceQNameKeys(parameters[NsCx.properties] as XdmMap)
-            for ((name, value) in stepConfig.typeUtils.asMap(qprop)) {
+            for ((name, value) in TypeUtils.asMap(qprop)) {
                 qproperties[name] = value.underlyingValue.stringValue
             }
         }

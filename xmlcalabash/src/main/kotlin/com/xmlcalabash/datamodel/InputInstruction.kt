@@ -21,13 +21,9 @@ class InputInstruction(parent: XProcInstruction): InputBindingInstruction(parent
             if (value == null) {
                 _select = null
             } else {
-                _select = value.cast(parent!!.stepConfig.typeUtils.parseSequenceType("item()*"))
+                // FIXME: NsP.input is wrong here
+                _select = value.cast(NsP.input, parent!!.stepConfig.typeUtils.parseSequenceType("item()*"))
             }
-            /*
-            if (parent is DeclareStepInstruction) {
-                defaultSelect = _select
-            }
-             */
         }
 
     override fun elaborateInstructions() {

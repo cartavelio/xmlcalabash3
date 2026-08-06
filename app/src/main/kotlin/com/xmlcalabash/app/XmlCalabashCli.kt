@@ -630,7 +630,7 @@ class XmlCalabashCli private constructor() {
         }
 
         for ((name, value) in mapOptions) {
-            pipelineBuilder.option(name, stepConfig.typeUtils.asXdmMap(value))
+            pipelineBuilder.option(name, TypeUtils.asXdmMap(value))
         }
     }
 
@@ -963,7 +963,7 @@ class XmlCalabashCli private constructor() {
         for (option in step.getOptions()) {
             val wo = innerstep.withOption(option.name)
             wo.empty()
-            wo.select = XProcExpression.select(innerstep.stepConfig, "\$${option.name}")
+            wo.select = XProcExpression.optionInitializer(innerstep.stepConfig, option.name, "\$${option.name}")
         }
 
         return decl

@@ -8,13 +8,17 @@ import org.junit.jupiter.api.Assertions
 import org.junit.jupiter.api.Test
 
 class ExpressionSelectTest: XmlCalabashTestClass() {
+    companion object {
+        val name = QName("irrelevant")
+    }
+
     @Test
     public fun simpleLiterals() {
         val xmlCalabash = XmlCalabash.newInstance()
         val builder = xmlCalabash.newPipelineBuilder()
         val stepConfig = builder.stepConfig.copy()
         val asType = stepConfig.typeUtils.parseSequenceType(type("integer"))
-        val expr = XProcExpression.select(stepConfig, "1+2", asType, false, emptyList())
+        val expr = XProcExpression.optionInitializer(stepConfig, name, "1+2", asType, false, emptyList())
         val result = expr.evaluate(stepConfig)
         println(result)
     }
@@ -25,9 +29,9 @@ class ExpressionSelectTest: XmlCalabashTestClass() {
         val builder = xmlCalabash.newPipelineBuilder()
         val stepConfig = builder.stepConfig.copy()
         val asType = stepConfig.typeUtils.parseSequenceType(type("integer"))
-        val expr = XProcExpression.select(stepConfig, "\$a+\$b", asType, false, emptyList())
-        expr.setStaticBinding(QName("a"), XProcExpression.constant(stepConfig, XdmAtomicValue(17)))
-        expr.setStaticBinding(QName("b"), XProcExpression.constant(stepConfig, XdmAtomicValue(3)))
+        val expr = XProcExpression.optionInitializer(stepConfig, name, "\$a+\$b", asType, false, emptyList())
+        expr.setStaticBinding(QName("a"), XProcExpression.optionConstantInitializer(stepConfig, name, XdmAtomicValue(17)))
+        expr.setStaticBinding(QName("b"), XProcExpression.optionConstantInitializer(stepConfig, name, XdmAtomicValue(3)))
         val resultFunction = expr.xevaluate(stepConfig)
 
         Assertions.assertTrue(expr.canBeResolvedStatically())
@@ -41,8 +45,8 @@ class ExpressionSelectTest: XmlCalabashTestClass() {
         val builder = xmlCalabash.newPipelineBuilder()
         val stepConfig = builder.stepConfig.copy()
         val asType = stepConfig.typeUtils.parseSequenceType(type("integer"))
-        val expr = XProcExpression.select(stepConfig, "\$a+\$b", asType, false, emptyList())
-        expr.setStaticBinding(QName("a"), XProcExpression.constant(stepConfig, XdmAtomicValue(17)))
+        val expr = XProcExpression.optionInitializer(stepConfig, name, "\$a+\$b", asType, false, emptyList())
+        expr.setStaticBinding(QName("a"), XProcExpression.optionConstantInitializer(stepConfig, name, XdmAtomicValue(17)))
         val resultFunction = expr.xevaluate(stepConfig)
 
         Assertions.assertFalse(expr.canBeResolvedStatically())
@@ -62,8 +66,8 @@ class ExpressionSelectTest: XmlCalabashTestClass() {
         val builder = xmlCalabash.newPipelineBuilder()
         val stepConfig = builder.stepConfig.copy()
         val asType = stepConfig.typeUtils.parseSequenceType(type("integer"))
-        val expr = XProcExpression.select(stepConfig, "\$a+\$b", asType, false, emptyList())
-        expr.setStaticBinding(QName("a"), XProcExpression.constant(stepConfig, XdmAtomicValue(17)))
+        val expr = XProcExpression.optionInitializer(stepConfig, name, "\$a+\$b", asType, false, emptyList())
+        expr.setStaticBinding(QName("a"), XProcExpression.optionConstantInitializer(stepConfig, name, XdmAtomicValue(17)))
         Assertions.assertFalse(expr.canBeResolvedStatically())
     }
 }

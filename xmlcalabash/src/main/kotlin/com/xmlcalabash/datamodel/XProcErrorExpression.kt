@@ -1,6 +1,7 @@
 package com.xmlcalabash.datamodel
 
 import com.xmlcalabash.config.StepConfiguration
+import net.sf.saxon.s9api.QName
 import net.sf.saxon.s9api.SequenceType
 import net.sf.saxon.s9api.XdmAtomicValue
 import net.sf.saxon.s9api.XdmValue
@@ -12,7 +13,7 @@ class XProcErrorExpression private constructor(stepConfig: StepConfiguration): X
         }
     }
 
-    override fun cast(asType: SequenceType, values: List<XdmAtomicValue>): XProcExpression {
+    override fun cast(name: QName, asType: SequenceType, values: List<XdmAtomicValue>): XProcExpression {
         return error(stepConfig)
     }
 

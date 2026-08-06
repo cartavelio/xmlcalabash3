@@ -5,8 +5,12 @@ import com.xmlcalabash.datamodel.InstructionConfiguration
 import com.xmlcalabash.namespace.NsFn
 import com.xmlcalabash.parsers.XPathExpressionDetails
 import com.xmlcalabash.parsers.xpath31.XPathExpressionParser
+import net.sf.saxon.expr.parser.Token
+import net.sf.saxon.expr.parser.XPathParser
 import net.sf.saxon.om.NamespaceUri
+import net.sf.saxon.om.StructuredQName
 import net.sf.saxon.s9api.QName
+import net.sf.saxon.sxpath.IndependentContext
 import org.junit.jupiter.api.Assertions
 import org.junit.jupiter.api.BeforeAll
 import org.junit.jupiter.api.Test

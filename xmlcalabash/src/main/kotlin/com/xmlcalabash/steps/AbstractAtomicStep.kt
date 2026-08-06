@@ -18,6 +18,7 @@ import com.xmlcalabash.runtime.api.Receiver
 import com.xmlcalabash.runtime.parameters.RuntimeStepParameters
 import com.xmlcalabash.util.AttributeValueTemplate
 import com.xmlcalabash.util.SaxonTreeBuilder
+import com.xmlcalabash.util.TypeUtils
 import com.xmlcalabash.util.Urify
 import com.xmlcalabash.util.ValueTemplateParser
 import net.sf.saxon.om.NamespaceMap
@@ -294,7 +295,7 @@ abstract class AbstractAtomicStep(): XProcStep {
         if (value == XdmEmptySequence.getInstance()) {
             return mapOf()
         }
-        return stepConfig.typeUtils.asMap(stepConfig.typeUtils.forceQNameKeys(value as XdmMap))
+        return TypeUtils.asMap(stepConfig.typeUtils.forceQNameKeys(value as XdmMap))
     }
 
     fun qnameBinding(name: QName): QName? {

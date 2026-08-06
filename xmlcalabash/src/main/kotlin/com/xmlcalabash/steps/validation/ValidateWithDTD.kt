@@ -1,20 +1,19 @@
 package com.xmlcalabash.steps.validation
 
-import com.xmlcalabash.io.MediaType
 import com.xmlcalabash.documents.DocumentProperties
 import com.xmlcalabash.documents.XProcDocument
 import com.xmlcalabash.exceptions.XProcError
 import com.xmlcalabash.io.DocumentWriter
+import com.xmlcalabash.io.MediaType
 import com.xmlcalabash.namespace.Ns
 import com.xmlcalabash.namespace.NsCx
-import com.xmlcalabash.steps.AbstractAtomicStep
 import com.xmlcalabash.util.MediaClassification
 import com.xmlcalabash.util.S9Api
+import com.xmlcalabash.util.TypeUtils
 import com.xmlcalabash.xvrl.XvrlReport
 import net.sf.saxon.lib.ErrorReporter
 import net.sf.saxon.lib.Validation
 import net.sf.saxon.s9api.*
-import org.apache.logging.log4j.kotlin.logger
 import org.xml.sax.InputSource
 import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
@@ -48,13 +47,13 @@ class ValidateWithDTD(): AbstractValidationStep() {
             if (map.value == XdmEmptySequence.getInstance()) {
                 mapOf()
             } else {
-                stepConfig.typeUtils.asMap(map.value as XdmMap)
+                TypeUtils.asMap(map.value as XdmMap)
             }
         } else {
             mapOf()
         }
 
-        val documentSerialization = stepConfig.typeUtils.asMap(
+        val documentSerialization = TypeUtils.asMap(
             stepConfig.typeUtils.forceQNameKeys(
                 (source.properties[Ns.serialization] ?: XdmMap()) as XdmMap
             )
