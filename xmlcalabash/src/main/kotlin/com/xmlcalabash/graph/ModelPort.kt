@@ -6,6 +6,7 @@ import com.xmlcalabash.datamodel.OutputInstruction
 import com.xmlcalabash.datamodel.PortBindingContainer
 import com.xmlcalabash.datamodel.WithInputInstruction
 import com.xmlcalabash.datamodel.XProcExpression
+import com.xmlcalabash.namespace.Ns
 import com.xmlcalabash.util.AssertionsLevel
 import net.sf.saxon.s9api.XdmMap
 import net.sf.saxon.s9api.XdmNode
@@ -22,7 +23,7 @@ open class ModelPort(val parent: Model, val name: String, val unbound: Boolean, 
         weldedShut = portBinding.weldedShut
         if (portBinding is OutputInstruction) {
             for ((name, value) in portBinding.stepConfig.staticBindings) {
-                portBinding.serialization.setStaticBinding(name, XProcExpression.constant(portBinding.stepConfig, value));
+                portBinding.serialization.setStaticBinding(name, XProcExpression.optionConstantInitializer(portBinding.stepConfig, Ns.serialization, value));
             }
             serialization = portBinding.serialization.evaluate(portBinding.stepConfig) as XdmMap
         }

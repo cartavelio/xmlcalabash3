@@ -39,7 +39,7 @@ class InlineInstruction(parent: XProcInstruction, xmlDocument: XdmNode): Connect
         get() = _documentProperties!!
         set(value) {
             checkOpen()
-            _documentProperties = value.cast(parent!!.stepConfig.qnameMapType)
+            _documentProperties = value.cast(Ns.documentProperties, parent!!.stepConfig.qnameMapType)
         }
 
     var encoding: String? = null
@@ -56,7 +56,7 @@ class InlineInstruction(parent: XProcInstruction, xmlDocument: XdmNode): Connect
     override fun elaborateInstructions() {
         if (_documentProperties == null) {
             val stype = "map(Q{${NsXs.namespace}}QName, item()*)"
-            _documentProperties = XProcExpression.constant(parent!!.stepConfig, XdmMap(), parent!!.stepConfig.typeUtils.parseSequenceType(stype))
+            _documentProperties = XProcExpression.optionConstantInitializer(parent!!.stepConfig, Ns.documentProperties, XdmMap(), parent!!.stepConfig.typeUtils.parseSequenceType(stype))
         }
 
         val isRunPipeline = false // = parent != null && parent!!.parent is RunBuilder

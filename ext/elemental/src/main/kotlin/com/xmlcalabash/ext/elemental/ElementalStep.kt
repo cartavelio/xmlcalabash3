@@ -3,6 +3,7 @@ package com.xmlcalabash.ext.elemental
 import com.xmlcalabash.namespace.Ns
 import com.xmlcalabash.namespace.NsCx
 import com.xmlcalabash.steps.AbstractAtomicStep
+import com.xmlcalabash.util.TypeUtils
 import net.sf.saxon.s9api.QName
 import net.sf.saxon.s9api.XdmValue
 import java.net.URI
@@ -46,8 +47,8 @@ class ElementalStep(): AbstractAtomicStep() {
         val parameters = mutableMapOf<QName, XdmValue>()
 
         parameters.putAll(qnameMapBinding(Ns.parameters))
-        parameters[NsCx.query] = stepConfig.typeUtils.asXdmMap(qparams)
-        parameters[NsCx.properties] = stepConfig.typeUtils.asXdmMap(qproperties)
+        parameters[NsCx.query] = TypeUtils.asXdmMap(qparams)
+        parameters[NsCx.properties] = TypeUtils.asXdmMap(qproperties)
 
         val version = stringBinding(Ns.version) ?: "3.1"
 

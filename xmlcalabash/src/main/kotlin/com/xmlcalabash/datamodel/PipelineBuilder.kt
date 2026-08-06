@@ -64,7 +64,7 @@ class PipelineBuilder private constructor(val stepConfig: InstructionConfigurati
 
     fun newLibrary(): LibraryInstruction {
         for ((optname, value) in staticOptionsManager.useWhenOptions) {
-            staticOptionsManager.compileTimeValue(optname, XProcExpression.constant(stepConfig, value))
+            staticOptionsManager.compileTimeValue(optname, XProcExpression.optionConstantInitializer(stepConfig, optname, value))
         }
         val decl = LibraryInstruction(stepConfig.copy())
         if (version != null) {
@@ -76,7 +76,7 @@ class PipelineBuilder private constructor(val stepConfig: InstructionConfigurati
 
     fun newDeclareStep(): DeclareStepInstruction {
         for ((optname, value) in staticOptionsManager.useWhenOptions) {
-            staticOptionsManager.compileTimeValue(optname, XProcExpression.constant(stepConfig, value))
+            staticOptionsManager.compileTimeValue(optname, XProcExpression.optionConstantInitializer(stepConfig, optname, value))
         }
 
         for ((optname, value) in staticOptionsManager.useWhenOptions) {

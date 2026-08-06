@@ -2,6 +2,7 @@ package com.xmlcalabash.steps.extension
 
 import com.xmlcalabash.documents.DocumentProperties
 import com.xmlcalabash.steps.AbstractAtomicStep
+import com.xmlcalabash.util.TypeUtils
 import net.sf.saxon.s9api.QName
 import net.sf.saxon.s9api.XdmAtomicValue
 import net.sf.saxon.s9api.XdmMap
@@ -23,13 +24,18 @@ class MergePropertiesStep(): AbstractAtomicStep() {
                 val sourceMap = sourceProperties[name]!!
                 if (mergeMaps && value is XdmMap && sourceMap is XdmMap) {
                     val combinedMap = mutableMapOf<XdmAtomicValue, XdmValue>()
-                    combinedMap.putAll(stepConfig.typeUtils.asGenericMap(sourceMap))
-                    for ((mname, mvalue) in stepConfig.typeUtils.asGenericMap(value)) {
+                    combinedMap.putAll(TypeUtils.asGenericMap(sourceMap))
+                    for ((mname, mvalue) in TypeUtils.asGenericMap(value)) {
                         if (mname !in combinedMap) {
                             combinedMap[mname] = mvalue
                         }
                     }
-                    newProperties[name] = stepConfig.typeUtils.asGenericXdmMap(combinedMap)
+
+                    var map = XdmMap()
+                    for ((key, value) in combinedMap) {
+                        map = map.put(key, value)
+                    }
+                    newProperties[name] = map
                 } else {
                     newProperties[name] = sourceProperties[name]
                 }

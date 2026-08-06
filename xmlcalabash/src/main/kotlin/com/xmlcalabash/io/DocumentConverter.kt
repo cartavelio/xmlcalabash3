@@ -40,7 +40,7 @@ class DocumentConverter(val stepConfig: StepConfiguration,
 
     init {
         _params.putAll(externalSerialization)
-        _params.putAll(stepConfig.typeUtils.asMap(doc.properties.getSerialization()))
+        _params.putAll(TypeUtils.asMap(doc.properties.getSerialization()))
     }
 
     operator fun get(name: QName): XdmValue? {
@@ -353,7 +353,7 @@ class DocumentConverter(val stepConfig: StepConfiguration,
 
             MediaClassification.JSON -> {
                 try {
-                    val params = stepConfig.typeUtils.asXdmMap(serializationParameters)
+                    val params = TypeUtils.asXdmMap(serializationParameters)
                     val json = runFunction("parse-json", listOf(doc.value, params))
                     return doc.with(json).with(contentType, true)
                 } catch (ex: SaxonApiException) {

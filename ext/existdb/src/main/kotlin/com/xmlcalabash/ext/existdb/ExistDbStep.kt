@@ -5,6 +5,7 @@ import com.xmlcalabash.namespace.Ns.properties
 import com.xmlcalabash.namespace.NsCx
 import com.xmlcalabash.steps.AbstractAtomicStep
 import com.xmlcalabash.util.AttributeValueTemplate
+import com.xmlcalabash.util.TypeUtils
 import com.xmlcalabash.util.ValueTemplateParser
 import net.sf.saxon.om.NamespaceUri
 import net.sf.saxon.s9api.QName
@@ -50,8 +51,8 @@ class ExistDbStep(): AbstractAtomicStep() {
         val parameters = mutableMapOf<QName, XdmValue>()
 
         parameters.putAll(qnameMapBinding(Ns.parameters))
-        parameters[NsCx.query] = stepConfig.typeUtils.asXdmMap(qparams)
-        parameters[NsCx.properties] = stepConfig.typeUtils.asXdmMap(qproperties)
+        parameters[NsCx.query] = TypeUtils.asXdmMap(qparams)
+        parameters[NsCx.properties] = TypeUtils.asXdmMap(qproperties)
 
         val version = stringBinding(Ns.version) ?: "3.1"
 

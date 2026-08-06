@@ -24,7 +24,7 @@ class OutputInstruction(parent: XProcInstruction): PortBindingContainer(parent, 
         get() = _serialization!!
         set(value) {
             checkOpen()
-            _serialization = value.cast(parent!!.stepConfig.qnameMapType)
+            _serialization = value.cast(Ns.serialization, parent!!.stepConfig.qnameMapType)
         }
 
     override fun elaborateInstructions() {
@@ -33,11 +33,11 @@ class OutputInstruction(parent: XProcInstruction): PortBindingContainer(parent, 
         }
 
         if (_serialization == null) {
-            _serialization = XProcExpression.constant(stepConfig, XdmMap(), stepConfig.qnameMapType)
+            _serialization = XProcExpression.optionConstantInitializer(stepConfig, Ns.serialization, XdmMap(), stepConfig.qnameMapType)
         } else {
             // If there were preceding static options; we need to make sure they get copied down to here
             for ((name, value) in parent!!.stepConfig.staticBindings) {
-                _serialization!!.setStaticBinding(name, XProcExpression.constant(parent!!.stepConfig, value))
+                _serialization!!.setStaticBinding(name, XProcExpression.optionConstantInitializer(parent!!.stepConfig, Ns.serialization, value))
             }
         }
 

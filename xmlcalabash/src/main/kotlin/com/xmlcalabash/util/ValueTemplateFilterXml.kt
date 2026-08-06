@@ -340,7 +340,7 @@ class ValueTemplateFilterXml(val originalNode: XdmNode, val contentType: MediaTy
             if (index % 2 == 0) {
                 sb.append(avt.value[index])
             } else {
-                val expr = XProcExpression.select(config, avt.value[index])
+                val expr = XProcExpression.avtExpression(config, avt.value[index])
                 for ((name, value) in staticVariableBindings) {
                     expr.setStaticBinding(name, value)
                 }
@@ -410,7 +410,7 @@ class ValueTemplateFilterXml(val originalNode: XdmNode, val contentType: MediaTy
                     nodes.add(Pair(null, avt.value[index]))
                 }
             } else {
-                val expr = XProcExpression.select(config, avt.value[index])
+                val expr = XProcExpression.avtExpression(config, avt.value[index])
                 for ((name, value) in staticVariableBindings) {
                     expr.setStaticBinding(name, value)
                 }

@@ -4,6 +4,7 @@ import com.xmlcalabash.exceptions.XProcError
 import com.xmlcalabash.namespace.Ns
 import com.xmlcalabash.namespace.NsP
 import net.sf.saxon.s9api.QName
+import net.sf.saxon.s9api.SequenceType
 import org.apache.logging.log4j.kotlin.logger
 
 class WhenInstruction(parent: ChooseInstruction): CompoundStepDeclaration(parent, parent.stepConfig.copy(), NsP.`when`) {
@@ -47,7 +48,9 @@ class WhenInstruction(parent: ChooseInstruction): CompoundStepDeclaration(parent
             throw stepConfig.exception(XProcError.xsMissingRequiredAttribute(Ns.test))
         }
 
-        testExpression = XProcExpression.select(stepConfig, test, stepConfig.typeUtils.parseXsSequenceType("xs:boolean?"), collection == true)
+        // N.B. This isn't a boolean because what we really want is the effective boolean value, so
+        // a node is true.
+        testExpression = XProcExpression.whenExpression(stepConfig, test, SequenceType.ANY, collection == true)
 
         guardDrp = (parent as ChooseInstruction).namedInput("!context")
         if (guardDrp == null) {
@@ -131,7 +134,7 @@ class WhenInstruction(parent: ChooseInstruction): CompoundStepDeclaration(parent
             newSteps.addAll(testExpression.promoteToStep(this, Ns.test, readFrom, explicitBinding))
             newChildren.addAll(newSteps)
         } else {
-            val expr = XProcExpression.constant(stepConfig, testExpression.staticValue!!, stepConfig.typeUtils.parseXsSequenceType("xs:boolean"))
+            val expr = XProcExpression.whenConstantExpression(stepConfig, testExpression.staticValue!!, SequenceType.ANY)
             val exprStep = AtomicExpressionStepInstruction(this, Ns.test, expr)
 
             exprStep.elaborateAtomicStep()

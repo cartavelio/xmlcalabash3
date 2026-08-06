@@ -6,12 +6,9 @@ import com.xmlcalabash.io.MediaType
 import com.xmlcalabash.namespace.NsP
 import com.xmlcalabash.util.SaxonErrorReporter
 import net.sf.saxon.functions.ExecutableFunctionLibrary
-import net.sf.saxon.functions.FunctionLibrary
-import net.sf.saxon.functions.FunctionLibraryList
 import net.sf.saxon.om.NamespaceUri
 import net.sf.saxon.query.XQueryFunctionLibrary
 import net.sf.saxon.s9api.QName
-import net.sf.saxon.s9api.XPathCompiler
 import net.sf.saxon.trans.Visibility
 import net.sf.saxon.trans.XPathException
 import org.xml.sax.InputSource
@@ -120,7 +117,7 @@ class ImportFunctionsInstruction(parent: XProcInstruction?, stepConfig: Instruct
             for (function in allFunctionsLib.allFunctions) {
                 if (namespaceSet.isEmpty() || function.functionName.namespaceUri in namespaceSet) {
                     if (function.declaredVisibility != Visibility.PRIVATE) {
-                        exposedNames.put(stepConfig.typeUtils.QNameFromStructuredQName(function.functionName),
+                        exposedNames.put(stepConfig.typeUtils.getQNameFromStructuredQName(function.functionName),
                             function.numberOfParameters)
                         functionLibrary.addFunction(function)
                     }
@@ -250,7 +247,7 @@ class ImportFunctionsInstruction(parent: XProcInstruction?, stepConfig: Instruct
                 }
             }
             if (!private) {
-                exposedNames.put(stepConfig.typeUtils.QNameFromStructuredQName (function.functionName),
+                exposedNames.put(stepConfig.typeUtils.getQNameFromStructuredQName (function.functionName),
                     function.numberOfParameters)
                 functionLibrary.declareFunction(function)
             }

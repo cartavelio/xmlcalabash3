@@ -3,6 +3,7 @@ package com.xmlcalabash.datamodel
 import com.xmlcalabash.config.StepConfiguration
 import net.sf.saxon.ma.arrays.ArrayItem
 import net.sf.saxon.ma.map.MapItem
+import net.sf.saxon.s9api.QName
 import net.sf.saxon.s9api.SequenceType
 import net.sf.saxon.s9api.XdmAtomicValue
 import net.sf.saxon.s9api.XdmValue
@@ -10,9 +11,6 @@ import net.sf.saxon.s9api.XdmValue
 class XProcConstantExpression private constructor(stepConfig: StepConfiguration, value: XdmValue, asType: SequenceType, values: List<XdmAtomicValue>): XProcExpression(stepConfig, asType, false, values) {
     companion object {
         fun newInstance(stepConfig: StepConfiguration, value: XdmValue, asType: SequenceType = SequenceType.ANY, values: List<XdmAtomicValue> = emptyList()): XProcConstantExpression {
-            if (asType !== SequenceType.ANY || values.isNotEmpty()) {
-                stepConfig.typeUtils.checkType(null, value, asType, values)
-            }
             return XProcConstantExpression(stepConfig, value, asType, values)
         }
     }
@@ -21,8 +19,8 @@ class XProcConstantExpression private constructor(stepConfig: StepConfiguration,
         _staticValue = patchUriValue(stepConfig, value)
     }
 
-    override fun cast(asType: SequenceType, values: List<XdmAtomicValue>): XProcExpression {
-        return constant(stepConfig, staticValue!!, asType, values)
+    override fun cast(name: QName, asType: SequenceType, values: List<XdmAtomicValue>): XProcExpression {
+        return optionConstantInitializer(stepConfig, name, staticValue!!, asType, values)
     }
 
     override fun xevaluate(runtimeConfig: StepConfiguration): () -> XdmValue {
@@ -30,7 +28,7 @@ class XProcConstantExpression private constructor(stepConfig: StepConfiguration,
     }
 
     override fun evaluate(runtimeConfig: StepConfiguration): XdmValue {
-        return runtimeConfig.typeUtils.checkType(null, staticValue!!, asType, values)
+        return runtimeConfig.typeUtils.checkType(staticValue!!, asType, values, roleSupplier!!)
     }
 
     override fun computeStaticValue(stepConfig: InstructionConfiguration, alwaysTry: Boolean): XdmValue {

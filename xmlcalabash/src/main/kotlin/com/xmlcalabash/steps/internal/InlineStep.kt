@@ -16,6 +16,7 @@ import com.xmlcalabash.steps.AbstractAtomicStep
 import com.xmlcalabash.util.MediaClassification
 import com.xmlcalabash.util.S9Api
 import com.xmlcalabash.util.SaxonTreeBuilder
+import com.xmlcalabash.util.TypeUtils
 import net.sf.saxon.s9api.*
 import java.io.ByteArrayInputStream
 import java.net.URI
@@ -57,7 +58,7 @@ open class InlineStep(val params: InlineStepParameters): AbstractAtomicStep() {
                 throw stepConfig.exception(XProcError.xdInvalidSerialization(docProps.toString()))
             }
         }
-        val props = DocumentProperties(stepConfig.typeUtils.asMap(docMap))
+        val props = DocumentProperties(TypeUtils.asMap(docMap))
 
         val ptype = props[Ns.contentType]
         if (ptype != null) {

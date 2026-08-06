@@ -8,11 +8,68 @@ import com.xmlcalabash.parsers.xpath31.XPathExpressionParser
 import com.xmlcalabash.util.UriUtils
 import com.xmlcalabash.util.ValueTemplate
 import com.xmlcalabash.util.ValueTemplateParser
+import com.xmlcalabash.util.XProcRoleDiagnostic
+import net.sf.saxon.expr.parser.RoleDiagnostic
 import net.sf.saxon.s9api.*
+import java.util.function.Supplier
 
 abstract class XProcExpression(val stepConfig: StepConfiguration, val asType: SequenceType, val collection: Boolean, val values: List<XdmAtomicValue>) {
     companion object {
-        fun select(stepConfig: StepConfiguration,
+        fun optionInitializer(stepConfig: StepConfiguration,
+                                name: QName,
+                                select: String,
+                                asType: SequenceType = SequenceType.ANY,
+                                collection: Boolean = false,
+                                values: List<XdmAtomicValue> = emptyList(),
+                                syntaxWarning: Boolean = true): XProcSelectExpression {
+            val expr = select(stepConfig, select, asType, collection, values, syntaxWarning)
+            expr.roleSupplier = Supplier {
+                XProcRoleDiagnostic(XProcRoleDiagnostic.OPTION, name.eqName, 0)
+            }
+            return expr
+        }
+
+        fun variableInitializer(stepConfig: StepConfiguration,
+                                name: QName,
+                                select: String,
+                                asType: SequenceType = SequenceType.ANY,
+                                collection: Boolean = false,
+                                values: List<XdmAtomicValue> = emptyList(),
+                                syntaxWarning: Boolean = true): XProcSelectExpression {
+            val expr = select(stepConfig, select, asType, collection, values, syntaxWarning)
+            expr.roleSupplier = Supplier {
+                XProcRoleDiagnostic(XProcRoleDiagnostic.VARIABLE, name.eqName, 0)
+            }
+            return expr
+        }
+
+        fun whenExpression(stepConfig: StepConfiguration,
+                           select: String,
+                           asType: SequenceType = SequenceType.ANY,
+                           collection: Boolean = false,
+                           values: List<XdmAtomicValue> = emptyList(),
+                           syntaxWarning: Boolean = true): XProcSelectExpression {
+            val expr = select(stepConfig, select, asType, collection, values, syntaxWarning)
+            expr.roleSupplier = Supplier {
+                XProcRoleDiagnostic(XProcRoleDiagnostic.WHEN, "", 0)
+            }
+            return expr
+        }
+
+        fun avtExpression(stepConfig: StepConfiguration,
+                          select: String,
+                          asType: SequenceType = SequenceType.ANY,
+                          collection: Boolean = false,
+                          values: List<XdmAtomicValue> = emptyList(),
+                          syntaxWarning: Boolean = true): XProcSelectExpression {
+            val expr = select(stepConfig, select, asType, collection, values, syntaxWarning)
+            expr.roleSupplier = Supplier {
+                XProcRoleDiagnostic(XProcRoleDiagnostic.VALUE_TEMPLATE, "", 0)
+            }
+            return expr
+        }
+
+        private fun select(stepConfig: StepConfiguration,
                    select: String,
                    asType: SequenceType = SequenceType.ANY,
                    collection: Boolean = false,
@@ -28,11 +85,27 @@ abstract class XProcExpression(val stepConfig: StepConfiguration, val asType: Se
             return expr
         }
 
-        fun avt(stepConfig: StepConfiguration, avt: String, asType: SequenceType = SequenceType.ANY, values: List<XdmAtomicValue> = emptyList()): XProcAvtExpression {
+        fun optionAvt(stepConfig: StepConfiguration, name: QName, avt: String, asType: SequenceType = SequenceType.ANY, values: List<XdmAtomicValue> = emptyList()): XProcAvtExpression {
+            val expr = avt(stepConfig, avt, asType, values)
+            expr.roleSupplier = Supplier {
+                XProcRoleDiagnostic(XProcRoleDiagnostic.OPTION, name.eqName, 0)
+            }
+            return expr
+        }
+
+        private fun avt(stepConfig: StepConfiguration, avt: String, asType: SequenceType = SequenceType.ANY, values: List<XdmAtomicValue> = emptyList()): XProcAvtExpression {
             return avt(stepConfig, ValueTemplateParser.parse(stepConfig, avt), asType, values)
         }
 
-        fun shortcut(stepConfig: StepConfiguration, shortcut: String, asType: SequenceType = SequenceType.ANY, values: List<XdmAtomicValue> = emptyList()): XProcShortcutExpression {
+        fun optionShortcut(stepConfig: StepConfiguration, name: QName, shortcut: String, asType: SequenceType = SequenceType.ANY, values: List<XdmAtomicValue> = emptyList()): XProcShortcutExpression {
+            val expr = shortcut(stepConfig, shortcut, asType, values)
+            expr.roleSupplier = Supplier {
+                XProcRoleDiagnostic(XProcRoleDiagnostic.OPTION, name.eqName, 0)
+            }
+            return expr
+        }
+
+        private fun shortcut(stepConfig: StepConfiguration, shortcut: String, asType: SequenceType = SequenceType.ANY, values: List<XdmAtomicValue> = emptyList()): XProcShortcutExpression {
             return XProcShortcutExpression.newInstance(stepConfig, shortcut, asType, values)
         }
 
@@ -50,7 +123,9 @@ abstract class XProcExpression(val stepConfig: StepConfiguration, val asType: Se
                     }
                 }
             }
-
+            expr.roleSupplier = Supplier {
+                XProcRoleDiagnostic(XProcRoleDiagnostic.MATCH, "", 0)
+            }
             return expr
         }
 
@@ -80,7 +155,31 @@ abstract class XProcExpression(val stepConfig: StepConfiguration, val asType: Se
             return expr
         }
 
-        fun constant(stepConfig: StepConfiguration, value: XdmValue, asType: SequenceType = SequenceType.ANY, values: List<XdmAtomicValue> = emptyList()): XProcConstantExpression {
+        fun optionConstantInitializer(stepConfig: StepConfiguration, name: QName, value: XdmValue, asType: SequenceType = SequenceType.ANY, values: List<XdmAtomicValue> = emptyList()): XProcConstantExpression {
+            val expr = constant(stepConfig, value, asType, values)
+            expr.roleSupplier = Supplier {
+                XProcRoleDiagnostic(XProcRoleDiagnostic.OPTION, name.eqName, 0)
+            }
+            return expr
+        }
+
+        fun variableConstantInitializer(stepConfig: StepConfiguration, name: QName, value: XdmValue, asType: SequenceType = SequenceType.ANY, values: List<XdmAtomicValue> = emptyList()): XProcConstantExpression {
+            val expr = constant(stepConfig, value, asType, values)
+            expr.roleSupplier = Supplier {
+                XProcRoleDiagnostic(XProcRoleDiagnostic.OPTION, name.eqName, 0)
+            }
+            return expr
+        }
+
+        fun whenConstantExpression(stepConfig: StepConfiguration, value: XdmValue, asType: SequenceType = SequenceType.ANY, values: List<XdmAtomicValue> = emptyList()): XProcConstantExpression {
+            val expr = constant(stepConfig, value, asType, values)
+            expr.roleSupplier = Supplier {
+                XProcRoleDiagnostic(XProcRoleDiagnostic.WHEN, "", 0)
+            }
+            return expr
+        }
+
+        private fun constant(stepConfig: StepConfiguration, value: XdmValue, asType: SequenceType = SequenceType.ANY, values: List<XdmAtomicValue> = emptyList()): XProcConstantExpression {
             val expr = XProcConstantExpression.newInstance(stepConfig, value, asType, values)
             expr._details = XPathExpressionDetails(error = null, variableRefs = emptySet(), functionRefs = emptySet(), contextRef = false, alwaysDynamic = false)
             return expr
@@ -90,6 +189,8 @@ abstract class XProcExpression(val stepConfig: StepConfiguration, val asType: Se
             return XProcErrorExpression.newInstance(stepConfig)
         }
     }
+
+    protected var roleSupplier: Supplier<RoleDiagnostic>? = null
 
     protected lateinit var _details: XPathExpressionDetails
     val details: XPathExpressionDetails
@@ -155,7 +256,7 @@ abstract class XProcExpression(val stepConfig: StepConfiguration, val asType: Se
 
     abstract fun xevaluate(runtimeConfig: StepConfiguration): () -> XdmValue
     abstract fun evaluate(runtimeConfig: StepConfiguration): XdmValue
-    abstract fun cast(asType: SequenceType, values: List<XdmAtomicValue> = emptyList()): XProcExpression
+    abstract fun cast(name: QName, asType: SequenceType, values: List<XdmAtomicValue> = emptyList()): XProcExpression
 
     internal open fun computeStaticValue(stepConfig: InstructionConfiguration, alwaysTry: Boolean): XdmValue? {
         if (checkedStatic) {

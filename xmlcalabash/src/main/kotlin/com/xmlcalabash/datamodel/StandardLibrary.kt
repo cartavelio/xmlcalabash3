@@ -270,7 +270,7 @@ class StandardLibrary private constructor(builder: PipelineBuilder, private val 
         output.contentTypes = MediaType.parseList("xml html")
 
         var option = decl.option(QName("match"))
-        option.select = XProcExpression.select(stepConfig, "'/*'")
+        option.select = XProcExpression.optionInitializer(stepConfig, option.name, "'/*'")
         option.asType = stepConfig.typeUtils.parseSequenceType("xs:string")
         option.specialType = stepConfig.typeUtils.parseSpecialType("XSLTSelectionPattern")
         option = decl.option(QName("attribute-name"))
@@ -294,10 +294,10 @@ class StandardLibrary private constructor(builder: PipelineBuilder, private val 
         output.contentTypes = MediaType.parseList("xml html")
 
         var option = decl.option(QName("all"))
-        option.select = XProcExpression.select(stepConfig, "false()")
+        option.select = XProcExpression.optionInitializer(stepConfig, option.name, "false()")
         option.asType = stepConfig.typeUtils.parseSequenceType("xs:boolean")
         option = decl.option(QName("relative"))
-        option.select = XProcExpression.select(stepConfig, "true()")
+        option.select = XProcExpression.optionInitializer(stepConfig, option.name, "true()")
         option.asType = stepConfig.typeUtils.parseSequenceType("xs:boolean")
 
         return decl
@@ -322,7 +322,7 @@ class StandardLibrary private constructor(builder: PipelineBuilder, private val 
         output.contentTypes = MediaType.parseList("application/xml")
 
         var option = decl.option(QName("format"))
-        option.select = XProcExpression.select(stepConfig, "'zip'")
+        option.select = XProcExpression.optionInitializer(stepConfig, option.name, "'zip'")
         option.asType = stepConfig.typeUtils.parseSequenceType("xs:QName")
         option = decl.option(QName("relative-to"))
         option.asType = stepConfig.typeUtils.parseSequenceType("xs:anyURI?")
@@ -392,7 +392,7 @@ class StandardLibrary private constructor(builder: PipelineBuilder, private val 
         option = decl.option(QName("method"))
         option.asType = stepConfig.typeUtils.parseSequenceType("xs:QName?")
         option = decl.option(QName("fail-if-not-equal"))
-        option.select = XProcExpression.select(stepConfig, "false()")
+        option.select = XProcExpression.optionInitializer(stepConfig, option.name, "false()")
         option.asType = stepConfig.typeUtils.parseSequenceType("xs:boolean")
 
         return decl
@@ -409,7 +409,7 @@ class StandardLibrary private constructor(builder: PipelineBuilder, private val 
         output.contentTypes = MediaType.parseList("any")
 
         var option = decl.option(QName("format"))
-        option.select = XProcExpression.select(stepConfig, "'gzip'")
+        option.select = XProcExpression.optionInitializer(stepConfig, option.name, "'gzip'")
         option.asType = stepConfig.typeUtils.parseSequenceType("xs:QName")
         option = decl.option(QName("serialization"))
         option.asType = stepConfig.typeUtils.parseSequenceType("map(xs:QName,item()*)?")
@@ -430,7 +430,7 @@ class StandardLibrary private constructor(builder: PipelineBuilder, private val 
         output.contentTypes = MediaType.parseList("application/xml")
 
         val option = decl.option(QName("limit"))
-        option.select = XProcExpression.select(stepConfig, "0")
+        option.select = XProcExpression.optionInitializer(stepConfig, option.name, "0")
         option.asType = stepConfig.typeUtils.parseSequenceType("xs:integer")
 
         return decl
@@ -486,10 +486,10 @@ class StandardLibrary private constructor(builder: PipelineBuilder, private val 
         option.asType = stepConfig.typeUtils.parseSequenceType("xs:anyURI")
         option.required = true
         option = decl.option(QName("detailed"))
-        option.select = XProcExpression.select(stepConfig, "false()")
+        option.select = XProcExpression.optionInitializer(stepConfig, option.name, "false()")
         option.asType = stepConfig.typeUtils.parseSequenceType("xs:boolean")
         option = decl.option(QName("max-depth"))
-        option.select = XProcExpression.select(stepConfig, "'1'")
+        option.select = XProcExpression.optionInitializer(stepConfig, option.name, "'1'")
         option.asType = stepConfig.typeUtils.parseSequenceType("xs:string?")
         option = decl.option(QName("include-filter"))
         option.asType = stepConfig.typeUtils.parseSequenceType("xs:string*")
@@ -511,7 +511,7 @@ class StandardLibrary private constructor(builder: PipelineBuilder, private val 
         output.contentTypes = MediaType.parseList("application/xml")
 
         var option = decl.option(QName("encoding"))
-        option.select = XProcExpression.select(stepConfig, "'base64'")
+        option.select = XProcExpression.optionInitializer(stepConfig, option.name, "'base64'")
         option.asType = stepConfig.typeUtils.parseSequenceType("xs:string")
         option = decl.option(QName("serialization"))
         option.asType = stepConfig.typeUtils.parseSequenceType("map(xs:QName,item()*)?")
@@ -550,10 +550,10 @@ class StandardLibrary private constructor(builder: PipelineBuilder, private val 
         option.asType = stepConfig.typeUtils.parseSequenceType("xs:anyURI")
         option.required = true
         option = decl.option(QName("fail-on-error"))
-        option.select = XProcExpression.select(stepConfig, "true()")
+        option.select = XProcExpression.optionInitializer(stepConfig, option.name, "true()")
         option.asType = stepConfig.typeUtils.parseSequenceType("xs:boolean")
         option = decl.option(QName("overwrite"))
-        option.select = XProcExpression.select(stepConfig, "true()")
+        option.select = XProcExpression.optionInitializer(stepConfig, option.name, "true()")
         option.asType = stepConfig.typeUtils.parseSequenceType("xs:boolean")
 
         return decl
@@ -573,10 +573,10 @@ class StandardLibrary private constructor(builder: PipelineBuilder, private val 
         option = decl.option(QName("prefix"))
         option.asType = stepConfig.typeUtils.parseSequenceType("xs:string?")
         option = decl.option(QName("delete-on-exit"))
-        option.select = XProcExpression.select(stepConfig, "false()")
+        option.select = XProcExpression.optionInitializer(stepConfig, option.name, "false()")
         option.asType = stepConfig.typeUtils.parseSequenceType("xs:boolean")
         option = decl.option(QName("fail-on-error"))
-        option.select = XProcExpression.select(stepConfig, "true()")
+        option.select = XProcExpression.optionInitializer(stepConfig, option.name, "true()")
         option.asType = stepConfig.typeUtils.parseSequenceType("xs:boolean")
 
         return decl
@@ -593,10 +593,10 @@ class StandardLibrary private constructor(builder: PipelineBuilder, private val 
         option.asType = stepConfig.typeUtils.parseSequenceType("xs:anyURI")
         option.required = true
         option = decl.option(QName("recursive"))
-        option.select = XProcExpression.select(stepConfig, "false()")
+        option.select = XProcExpression.optionInitializer(stepConfig, option.name, "false()")
         option.asType = stepConfig.typeUtils.parseSequenceType("xs:boolean")
         option = decl.option(QName("fail-on-error"))
-        option.select = XProcExpression.select(stepConfig, "true()")
+        option.select = XProcExpression.optionInitializer(stepConfig, option.name, "true()")
         option.asType = stepConfig.typeUtils.parseSequenceType("xs:boolean")
 
         return decl
@@ -613,7 +613,7 @@ class StandardLibrary private constructor(builder: PipelineBuilder, private val 
         option.asType = stepConfig.typeUtils.parseSequenceType("xs:anyURI")
         option.required = true
         option = decl.option(QName("fail-on-error"))
-        option.select = XProcExpression.select(stepConfig, "true()")
+        option.select = XProcExpression.optionInitializer(stepConfig, option.name, "true()")
         option.asType = stepConfig.typeUtils.parseSequenceType("xs:boolean")
         option = decl.option(QName("override-content-types"))
         option.asType = stepConfig.typeUtils.parseSequenceType("array(array(xs:string))?")
@@ -632,7 +632,7 @@ class StandardLibrary private constructor(builder: PipelineBuilder, private val 
         option.asType = stepConfig.typeUtils.parseSequenceType("xs:anyURI")
         option.required = true
         option = decl.option(QName("fail-on-error"))
-        option.select = XProcExpression.select(stepConfig, "true()")
+        option.select = XProcExpression.optionInitializer(stepConfig, option.name, "true()")
         option.asType = stepConfig.typeUtils.parseSequenceType("xs:boolean")
 
         return decl
@@ -652,7 +652,7 @@ class StandardLibrary private constructor(builder: PipelineBuilder, private val 
         option.asType = stepConfig.typeUtils.parseSequenceType("xs:anyURI")
         option.required = true
         option = decl.option(QName("fail-on-error"))
-        option.select = XProcExpression.select(stepConfig, "true()")
+        option.select = XProcExpression.optionInitializer(stepConfig, option.name, "true()")
         option.asType = stepConfig.typeUtils.parseSequenceType("xs:boolean")
 
         return decl
@@ -671,7 +671,7 @@ class StandardLibrary private constructor(builder: PipelineBuilder, private val 
         option = decl.option(QName("timestamp"))
         option.asType = stepConfig.typeUtils.parseSequenceType("xs:dateTime?")
         option = decl.option(QName("fail-on-error"))
-        option.select = XProcExpression.select(stepConfig, "true()")
+        option.select = XProcExpression.optionInitializer(stepConfig, option.name, "true()")
         option.asType = stepConfig.typeUtils.parseSequenceType("xs:boolean")
 
         return decl
@@ -714,7 +714,7 @@ class StandardLibrary private constructor(builder: PipelineBuilder, private val 
         option.asType = stepConfig.typeUtils.parseSequenceType("xs:QName")
         option.required = true
         option = decl.option(QName("match"))
-        option.select = XProcExpression.select(stepConfig, "'/*/node()'")
+        option.select = XProcExpression.optionInitializer(stepConfig, option.name, "'/*/node()'")
         option.asType = stepConfig.typeUtils.parseSequenceType("xs:string")
         option.specialType = stepConfig.typeUtils.parseSpecialType("XSLTSelectionPattern")
         option = decl.option(QName("version"))
@@ -739,7 +739,7 @@ class StandardLibrary private constructor(builder: PipelineBuilder, private val 
         option.asType = stepConfig.typeUtils.parseSequenceType("xs:anyURI")
         option.required = true
         option = decl.option(QName("method"))
-        option.select = XProcExpression.select(stepConfig, "'GET'")
+        option.select = XProcExpression.optionInitializer(stepConfig, option.name, "'GET'")
         option.asType = stepConfig.typeUtils.parseSequenceType("xs:string?")
         option = decl.option(QName("serialization"))
         option.asType = stepConfig.typeUtils.parseSequenceType("map(xs:QName,item()*)?")
@@ -750,7 +750,7 @@ class StandardLibrary private constructor(builder: PipelineBuilder, private val 
         option = decl.option(QName("parameters"))
         option.asType = stepConfig.typeUtils.parseSequenceType("map(xs:QName, item()*)?")
         option = decl.option(QName("assert"))
-        option.select = XProcExpression.select(stepConfig, "'.?status-code lt 400'")
+        option.select = XProcExpression.optionInitializer(stepConfig, option.name, "'.?status-code lt 400'")
         option.asType = stepConfig.typeUtils.parseSequenceType("xs:string")
 
         return decl
@@ -782,11 +782,11 @@ class StandardLibrary private constructor(builder: PipelineBuilder, private val 
         output.contentTypes = MediaType.parseList("text xml html")
 
         var option = decl.option(QName("match"))
-        option.select = XProcExpression.select(stepConfig, "'/*'")
+        option.select = XProcExpression.optionInitializer(stepConfig, option.name, "'/*'")
         option.asType = stepConfig.typeUtils.parseSequenceType("xs:string")
         option.specialType = stepConfig.typeUtils.parseSpecialType("XSLTSelectionPattern")
         option = decl.option(QName("position"))
-        option.select = XProcExpression.select(stepConfig, "'after'")
+        option.select = XProcExpression.optionInitializer(stepConfig, option.name, "'after'")
         option.values = listOf(XdmAtomicValue("first-child"), XdmAtomicValue("last-child"), XdmAtomicValue("before"), XdmAtomicValue("after"))
 
         return decl
@@ -807,7 +807,7 @@ class StandardLibrary private constructor(builder: PipelineBuilder, private val 
         var option = decl.option(QName("parameters"))
         option.asType = stepConfig.typeUtils.parseSequenceType("map(xs:QName, item()*)?")
         option = decl.option(QName("fail-on-error"))
-        option.select = XProcExpression.select(stepConfig, "true()")
+        option.select = XProcExpression.optionInitializer(stepConfig, option.name, "true()")
         option.asType = stepConfig.typeUtils.parseSequenceType("xs:boolean")
 
         return decl
@@ -828,7 +828,7 @@ class StandardLibrary private constructor(builder: PipelineBuilder, private val 
         var option = decl.option(QName("parameters"))
         option.asType = stepConfig.typeUtils.parseSequenceType("map(xs:QName, item()*)?")
         option = decl.option(QName("fail-on-error"))
-        option.select = XProcExpression.select(stepConfig, "true()")
+        option.select = XProcExpression.optionInitializer(stepConfig, option.name, "true()")
         option.asType = stepConfig.typeUtils.parseSequenceType("xs:boolean")
 
         return decl
@@ -845,7 +845,7 @@ class StandardLibrary private constructor(builder: PipelineBuilder, private val 
         output.contentTypes = MediaType.parseList("application/json")
 
         val option = decl.option(QName("flatten-to-depth"))
-        option.select = XProcExpression.select(stepConfig, "'0'")
+        option.select = XProcExpression.optionInitializer(stepConfig, option.name, "'0'")
         option.asType = stepConfig.typeUtils.parseSequenceType("xs:string?")
 
         return decl
@@ -862,10 +862,10 @@ class StandardLibrary private constructor(builder: PipelineBuilder, private val 
         output.contentTypes = MediaType.parseList("application/json")
 
         var option = decl.option(QName("duplicates"))
-        option.select = XProcExpression.select(stepConfig, "'use-first'")
+        option.select = XProcExpression.optionInitializer(stepConfig, option.name, "'use-first'")
         option.values = listOf(XdmAtomicValue("reject"), XdmAtomicValue("use-first"), XdmAtomicValue("use-last"), XdmAtomicValue("use-any"), XdmAtomicValue("combine"))
         option = decl.option(QName("key"))
-        option.select = XProcExpression.select(stepConfig, "'concat(\"_\",\$p:index)'")
+        option.select = XProcExpression.optionInitializer(stepConfig, option.name, "'concat(\"_\",\$p:index)'")
         option.asType = stepConfig.typeUtils.parseSequenceType("xs:string")
         option.specialType = stepConfig.typeUtils.parseSpecialType("XPathExpression")
 
@@ -883,18 +883,18 @@ class StandardLibrary private constructor(builder: PipelineBuilder, private val 
         output.contentTypes = MediaType.parseList("xml html")
 
         var option = decl.option(QName("attribute"))
-        option.select = XProcExpression.select(stepConfig, "'xml:id'")
+        option.select = XProcExpression.optionInitializer(stepConfig, option.name, "'xml:id'")
         option.asType = stepConfig.typeUtils.parseSequenceType("xs:QName")
         option = decl.option(QName("label"))
-        option.select = XProcExpression.select(stepConfig, "'concat(\"_\",\$p:index)'")
+        option.select = XProcExpression.optionInitializer(stepConfig, option.name, "'concat(\"_\",\$p:index)'")
         option.asType = stepConfig.typeUtils.parseSequenceType("xs:string")
         option.specialType = stepConfig.typeUtils.parseSpecialType("XPathExpression")
         option = decl.option(QName("match"))
-        option.select = XProcExpression.select(stepConfig, "'*'")
+        option.select = XProcExpression.optionInitializer(stepConfig, option.name, "'*'")
         option.asType = stepConfig.typeUtils.parseSequenceType("xs:string")
         option.specialType = stepConfig.typeUtils.parseSpecialType("XSLTSelectionPattern")
         option = decl.option(QName("replace"))
-        option.select = XProcExpression.select(stepConfig, "true()")
+        option.select = XProcExpression.optionInitializer(stepConfig, option.name, "true()")
         option.asType = stepConfig.typeUtils.parseSequenceType("xs:boolean")
 
         return decl
@@ -965,7 +965,7 @@ class StandardLibrary private constructor(builder: PipelineBuilder, private val 
         val output = decl.output("result", primary=true, sequence=true)
 
         var option = decl.option(QName("test"))
-        option.select = XProcExpression.select(stepConfig, "true()")
+        option.select = XProcExpression.optionInitializer(stepConfig, option.name, "true()")
         option.asType = stepConfig.typeUtils.parseSequenceType("xs:boolean")
         option = decl.option(QName("select"))
         option.asType = stepConfig.typeUtils.parseSequenceType("item()*")
@@ -1006,7 +1006,7 @@ class StandardLibrary private constructor(builder: PipelineBuilder, private val 
         option = decl.option(QName("to"))
         option.asType = stepConfig.typeUtils.parseSequenceType("xs:string?")
         option = decl.option(QName("apply-to"))
-        option.select = XProcExpression.select(stepConfig, "'all'")
+        option.select = XProcExpression.optionInitializer(stepConfig, option.name, "'all'")
         option.values = listOf(XdmAtomicValue("all"), XdmAtomicValue("elements"), XdmAtomicValue("attributes"))
 
         return decl
@@ -1030,15 +1030,15 @@ class StandardLibrary private constructor(builder: PipelineBuilder, private val 
         option.asType = stepConfig.typeUtils.parseSequenceType("xs:string")
         option.required = true
         option = decl.option(QName("args"))
-        option.select = XProcExpression.select(stepConfig, "()")
+        option.select = XProcExpression.optionInitializer(stepConfig, option.name, "()")
         option.asType = stepConfig.typeUtils.parseSequenceType("xs:string*")
         option = decl.option(QName("cwd"))
         option.asType = stepConfig.typeUtils.parseSequenceType("xs:string?")
         option = decl.option(QName("result-content-type"))
-        option.select = XProcExpression.select(stepConfig, "'text/plain'")
+        option.select = XProcExpression.optionInitializer(stepConfig, option.name, "'text/plain'")
         option.asType = stepConfig.typeUtils.parseSequenceType("xs:string")
         option = decl.option(QName("error-content-type"))
-        option.select = XProcExpression.select(stepConfig, "'text/plain'")
+        option.select = XProcExpression.optionInitializer(stepConfig, option.name, "'text/plain'")
         option.asType = stepConfig.typeUtils.parseSequenceType("xs:string")
         option = decl.option(QName("path-separator"))
         option.asType = stepConfig.typeUtils.parseSequenceType("xs:string?")
@@ -1092,7 +1092,7 @@ class StandardLibrary private constructor(builder: PipelineBuilder, private val 
         output.contentTypes = MediaType.parseList("xml html")
 
         var option = decl.option(QName("match"))
-        option.select = XProcExpression.select(stepConfig, "'/*'")
+        option.select = XProcExpression.optionInitializer(stepConfig, option.name, "'/*'")
         option.asType = stepConfig.typeUtils.parseSequenceType("xs:string")
         option.specialType = stepConfig.typeUtils.parseSpecialType("XSLTSelectionPattern")
         option = decl.option(QName("new-name"))
@@ -1153,7 +1153,7 @@ class StandardLibrary private constructor(builder: PipelineBuilder, private val 
         output.contentTypes = MediaType.parseList("xml html")
 
         var option = decl.option(QName("match"))
-        option.select = XProcExpression.select(stepConfig, "'/*'")
+        option.select = XProcExpression.optionInitializer(stepConfig, option.name, "'/*'")
         option.asType = stepConfig.typeUtils.parseSequenceType("xs:string")
         option.specialType = stepConfig.typeUtils.parseSpecialType("XSLTSelectionPattern")
         option = decl.option(QName("attributes"))
@@ -1177,7 +1177,7 @@ class StandardLibrary private constructor(builder: PipelineBuilder, private val 
         option.asType = stepConfig.typeUtils.parseSequenceType("map(xs:QName,item()*)")
         option.required = true
         option = decl.option(QName("merge"))
-        option.select = XProcExpression.select(stepConfig, "true()")
+        option.select = XProcExpression.optionInitializer(stepConfig, option.name, "true()")
         option.asType = stepConfig.typeUtils.parseSequenceType("xs:boolean")
 
         return decl
@@ -1223,7 +1223,7 @@ class StandardLibrary private constructor(builder: PipelineBuilder, private val 
         output.contentTypes = MediaType.parseList("any")
 
         var option = decl.option(QName("initial-only"))
-        option.select = XProcExpression.select(stepConfig, "false()")
+        option.select = XProcExpression.optionInitializer(stepConfig, option.name, "false()")
         option.asType = stepConfig.typeUtils.parseSequenceType("xs:boolean")
         option = decl.option(QName("test"))
         option.asType = stepConfig.typeUtils.parseSequenceType("xs:string")
@@ -1361,11 +1361,11 @@ class StandardLibrary private constructor(builder: PipelineBuilder, private val 
         output.contentTypes = MediaType.parseList("text")
 
         var option = decl.option(QName("sort-key"))
-        option.select = XProcExpression.select(stepConfig, "'.'")
+        option.select = XProcExpression.optionInitializer(stepConfig, option.name, "'.'")
         option.asType = stepConfig.typeUtils.parseSequenceType("xs:string")
         option.specialType = stepConfig.typeUtils.parseSpecialType("XPathExpression")
         option = decl.option(QName("order"))
-        option.select = XProcExpression.select(stepConfig, "'ascending'")
+        option.select = XProcExpression.optionInitializer(stepConfig, option.name, "'ascending'")
         option.asType = stepConfig.typeUtils.parseSequenceType("xs:string")
         option.values = listOf(XdmAtomicValue("ascending"), XdmAtomicValue("descending"))
         option = decl.option(QName("case-order"))
@@ -1376,7 +1376,7 @@ class StandardLibrary private constructor(builder: PipelineBuilder, private val 
         option = decl.option(QName("collation"))
         option.asType = stepConfig.typeUtils.parseSequenceType("xs:string?")
         option = decl.option(QName("stable"))
-        option.select = XProcExpression.select(stepConfig, "true()")
+        option.select = XProcExpression.optionInitializer(stepConfig, option.name, "true()")
         option.asType = stepConfig.typeUtils.parseSequenceType("xs:boolean")
 
         return decl
@@ -1442,7 +1442,7 @@ class StandardLibrary private constructor(builder: PipelineBuilder, private val 
         option = decl.option(QName("parameters"))
         option.asType = stepConfig.typeUtils.parseSequenceType("map(xs:QName,item()*)?")
         option = decl.option(QName("content-type"))
-        option.select = XProcExpression.select(stepConfig, "'application/octet-stream'")
+        option.select = XProcExpression.optionInitializer(stepConfig, option.name, "'application/octet-stream'")
         option.asType = stepConfig.typeUtils.parseSequenceType("xs:string")
 
         return decl
@@ -1459,7 +1459,7 @@ class StandardLibrary private constructor(builder: PipelineBuilder, private val 
         output.contentTypes = MediaType.parseList("text xml html")
 
         val option = decl.option(QName("match"))
-        option.select = XProcExpression.select(stepConfig, "'/*'")
+        option.select = XProcExpression.optionInitializer(stepConfig, option.name, "'/*'")
         option.asType = stepConfig.typeUtils.parseSequenceType("xs:string")
         option.specialType = stepConfig.typeUtils.parseSpecialType("XSLTSelectionPattern")
 
@@ -1477,7 +1477,7 @@ class StandardLibrary private constructor(builder: PipelineBuilder, private val 
         output.contentTypes = MediaType.parseList("text xml html")
 
         var option = decl.option(QName("match"))
-        option.select = XProcExpression.select(stepConfig, "'/*'")
+        option.select = XProcExpression.optionInitializer(stepConfig, option.name, "'/*'")
         option.asType = stepConfig.typeUtils.parseSequenceType("xs:string")
         option.specialType = stepConfig.typeUtils.parseSpecialType("XSLTSelectionPattern")
         option = decl.option(QName("version"))
@@ -1501,14 +1501,14 @@ class StandardLibrary private constructor(builder: PipelineBuilder, private val 
         output.contentTypes = MediaType.parseList("xml json")
 
         var option = decl.option(QName("assert-valid"))
-        option.select = XProcExpression.select(stepConfig, "true()")
+        option.select = XProcExpression.optionInitializer(stepConfig, option.name, "true()")
         option.asType = stepConfig.typeUtils.parseSequenceType("xs:boolean")
         option = decl.option(QName("default-version"))
         option.asType = stepConfig.typeUtils.parseSequenceType("xs:string?")
         option = decl.option(QName("parameters"))
         option.asType = stepConfig.typeUtils.parseSequenceType("map(xs:QName,item()*)?")
         option = decl.option(QName("report-format"))
-        option.select = XProcExpression.select(stepConfig, "'xvrl'")
+        option.select = XProcExpression.optionInitializer(stepConfig, option.name, "'xvrl'")
         option.asType = stepConfig.typeUtils.parseSequenceType("xs:string")
 
         return decl
@@ -1532,10 +1532,10 @@ class StandardLibrary private constructor(builder: PipelineBuilder, private val 
         output.contentTypes = MediaType.parseList("xml json")
 
         var option = decl.option(QName("assert-valid"))
-        option.select = XProcExpression.select(stepConfig, "true()")
+        option.select = XProcExpression.optionInitializer(stepConfig, option.name, "true()")
         option.asType = stepConfig.typeUtils.parseSequenceType("xs:boolean")
         option = decl.option(QName("report-format"))
-        option.select = XProcExpression.select(stepConfig, "'xvrl'")
+        option.select = XProcExpression.optionInitializer(stepConfig, option.name, "'xvrl'")
         option.asType = stepConfig.typeUtils.parseSequenceType("xs:string")
         option = decl.option(QName("parameters"))
         option.asType = stepConfig.typeUtils.parseSequenceType("map(xs:QName,item()*)?")
@@ -1558,16 +1558,16 @@ class StandardLibrary private constructor(builder: PipelineBuilder, private val 
         output.contentTypes = MediaType.parseList("xml json")
 
         var option = decl.option(QName("dtd-attribute-values"))
-        option.select = XProcExpression.select(stepConfig, "false()")
+        option.select = XProcExpression.optionInitializer(stepConfig, option.name, "false()")
         option.asType = stepConfig.typeUtils.parseSequenceType("xs:boolean")
         option = decl.option(QName("dtd-id-idref-warnings"))
-        option.select = XProcExpression.select(stepConfig, "false()")
+        option.select = XProcExpression.optionInitializer(stepConfig, option.name, "false()")
         option.asType = stepConfig.typeUtils.parseSequenceType("xs:boolean")
         option = decl.option(QName("assert-valid"))
-        option.select = XProcExpression.select(stepConfig, "true()")
+        option.select = XProcExpression.optionInitializer(stepConfig, option.name, "true()")
         option.asType = stepConfig.typeUtils.parseSequenceType("xs:boolean")
         option = decl.option(QName("report-format"))
-        option.select = XProcExpression.select(stepConfig, "'xvrl'")
+        option.select = XProcExpression.optionInitializer(stepConfig, option.name, "'xvrl'")
         option.asType = stepConfig.typeUtils.parseSequenceType("xs:string")
         option = decl.option(QName("parameters"))
         option.asType = stepConfig.typeUtils.parseSequenceType("map(xs:QName,item()*)?")
@@ -1592,13 +1592,13 @@ class StandardLibrary private constructor(builder: PipelineBuilder, private val 
         var option = decl.option(QName("parameters"))
         option.asType = stepConfig.typeUtils.parseSequenceType("map(xs:QName,item()*)?")
         option = decl.option(QName("phase"))
-        option.select = XProcExpression.select(stepConfig, "'#DEFAULT'")
+        option.select = XProcExpression.optionInitializer(stepConfig, option.name, "'#DEFAULT'")
         option.asType = stepConfig.typeUtils.parseSequenceType("xs:string")
         option = decl.option(QName("assert-valid"))
-        option.select = XProcExpression.select(stepConfig, "true()")
+        option.select = XProcExpression.optionInitializer(stepConfig, option.name, "true()")
         option.asType = stepConfig.typeUtils.parseSequenceType("xs:boolean")
         option = decl.option(QName("report-format"))
-        option.select = XProcExpression.select(stepConfig, "'svrl'")
+        option.select = XProcExpression.optionInitializer(stepConfig, option.name, "'svrl'")
         option.asType = stepConfig.typeUtils.parseSequenceType("xs:string")
 
         return decl
@@ -1619,23 +1619,23 @@ class StandardLibrary private constructor(builder: PipelineBuilder, private val 
         output.contentTypes = MediaType.parseList("xml json")
 
         var option = decl.option(QName("use-location-hints"))
-        option.select = XProcExpression.select(stepConfig, "false()")
+        option.select = XProcExpression.optionInitializer(stepConfig, option.name, "false()")
         option.asType = stepConfig.typeUtils.parseSequenceType("xs:boolean")
         option = decl.option(QName("try-namespaces"))
-        option.select = XProcExpression.select(stepConfig, "false()")
+        option.select = XProcExpression.optionInitializer(stepConfig, option.name, "false()")
         option.asType = stepConfig.typeUtils.parseSequenceType("xs:boolean")
         option = decl.option(QName("assert-valid"))
-        option.select = XProcExpression.select(stepConfig, "true()")
+        option.select = XProcExpression.optionInitializer(stepConfig, option.name, "true()")
         option.asType = stepConfig.typeUtils.parseSequenceType("xs:boolean")
         option = decl.option(QName("parameters"))
         option.asType = stepConfig.typeUtils.parseSequenceType("map(xs:QName,item()*)?")
         option = decl.option(QName("mode"))
-        option.select = XProcExpression.select(stepConfig, "'strict'")
+        option.select = XProcExpression.optionInitializer(stepConfig, option.name, "'strict'")
         option.values = listOf(XdmAtomicValue("strict"), XdmAtomicValue("lax"))
         option = decl.option(QName("version"))
         option.asType = stepConfig.typeUtils.parseSequenceType("xs:string?")
         option = decl.option(QName("report-format"))
-        option.select = XProcExpression.select(stepConfig, "'xvrl'")
+        option.select = XProcExpression.optionInitializer(stepConfig, option.name, "'xvrl'")
         option.asType = stepConfig.typeUtils.parseSequenceType("xs:string")
 
         return decl
@@ -1654,12 +1654,12 @@ class StandardLibrary private constructor(builder: PipelineBuilder, private val 
         output.contentTypes = MediaType.parseList("xml json")
 
         var option = decl.option(QName("report-format"))
-        option.select = XProcExpression.select(stepConfig, "'xvrl'")
+        option.select = XProcExpression.optionInitializer(stepConfig, option.name, "'xvrl'")
         option.asType = stepConfig.typeUtils.parseSequenceType("xs:string")
         option = decl.option(QName("serialization"))
         option.asType = stepConfig.typeUtils.parseSequenceType("map(xs:QName,item()*)?")
         option = decl.option(QName("assert-valid"))
-        option.select = XProcExpression.select(stepConfig, "true()")
+        option.select = XProcExpression.optionInitializer(stepConfig, option.name, "true()")
         option.asType = stepConfig.typeUtils.parseSequenceType("xs:boolean")
 
         return decl
@@ -1752,10 +1752,10 @@ class StandardLibrary private constructor(builder: PipelineBuilder, private val 
         output.contentTypes = MediaType.parseList("xml html")
 
         var option = decl.option(QName("fixup-xml-base"))
-        option.select = XProcExpression.select(stepConfig, "false()")
+        option.select = XProcExpression.optionInitializer(stepConfig, option.name, "false()")
         option.asType = stepConfig.typeUtils.parseSequenceType("xs:boolean")
         option = decl.option(QName("fixup-xml-lang"))
-        option.select = XProcExpression.select(stepConfig, "false()")
+        option.select = XProcExpression.optionInitializer(stepConfig, option.name, "false()")
         option.asType = stepConfig.typeUtils.parseSequenceType("xs:boolean")
 
         return decl
@@ -1820,7 +1820,7 @@ class StandardLibrary private constructor(builder: PipelineBuilder, private val 
         option = decl.option(QName("global-context-item"))
         option.asType = stepConfig.typeUtils.parseSequenceType("item()?")
         option = decl.option(QName("populate-default-collection"))
-        option.select = XProcExpression.select(stepConfig, "true()")
+        option.select = XProcExpression.optionInitializer(stepConfig, option.name, "true()")
         option.asType = stepConfig.typeUtils.parseSequenceType("xs:boolean?")
         option = decl.option(QName("initial-mode"))
         option.asType = stepConfig.typeUtils.parseSequenceType("xs:QName?")

@@ -27,18 +27,18 @@ open class WithOptionInstruction(parent: XProcInstruction, name: QName, stepConf
                     // Now we know the underlying type...
                     val primaryType = asType!!.underlyingSequenceType.primaryType
                     if (primaryType is MapType || primaryType is ArrayItemType) {
-                        val expr = XProcExpression.select(shortcut.stepConfig, shortcut.shortcut, asType!!, shortcut.collection, optionValues)
-                        _select = expr.cast(asType!!, optionValues)
+                        val expr = XProcExpression.optionInitializer(shortcut.stepConfig, name, shortcut.shortcut, asType!!, shortcut.collection, optionValues)
+                        _select = expr.cast(name, asType!!, optionValues)
                     } else {
-                        val avt = XProcExpression.avt(shortcut.stepConfig, shortcut.shortcut, asType!!, optionValues)
-                        _select = avt.cast(asType!!, optionValues)
+                        val avt = XProcExpression.optionAvt(shortcut.stepConfig, name, shortcut.shortcut, asType!!, optionValues)
+                        _select = avt.cast(name, asType!!, optionValues)
                     }
                 }
                 is XProcMatchExpression -> {
                     // nop
                 }
                 else -> {
-                    _select = _select!!.cast(asType!!, optionValues)
+                    _select = _select!!.cast(name, asType!!, optionValues)
                 }
             }
         }

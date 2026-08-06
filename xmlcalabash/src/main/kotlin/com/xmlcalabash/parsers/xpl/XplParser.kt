@@ -211,7 +211,7 @@ class XplParser internal constructor(val builder: PipelineBuilder) {
                 Ns.values to { value -> option.values = stepConfig.typeUtils.parseValues(value) },
                 Ns.static to { value -> option.static = stepConfig.typeUtils.parseBoolean(value) },
                 Ns.required to { value -> option.required = stepConfig.typeUtils.parseBoolean(value) },
-                Ns.select to { value -> option.select = XProcExpression.select(stepConfig, value) },
+                Ns.select to { value -> option.select = XProcExpression.optionInitializer(stepConfig, Ns.select,value) },
                 Ns.visibility to { value -> option.visibility = stepConfig.typeUtils.parseVisibility(value) }
             )
 
@@ -305,9 +305,9 @@ class XplParser internal constructor(val builder: PipelineBuilder) {
             Ns.port to { value -> input.port = stepConfig.typeUtils.parseNCName(value) },
             Ns.sequence to { value -> input.sequence = stepConfig.typeUtils.parseBoolean(value) },
             Ns.primary to { value -> input.primary = stepConfig.typeUtils.parseBoolean(value) },
-            Ns.select to { value -> input.select = XProcExpression.select(stepConfig, value) },
+            Ns.select to { value -> input.select = XProcExpression.optionInitializer(stepConfig, Ns.select, value) },
             Ns.contentTypes to { value -> input.contentTypes = stepConfig.typeUtils.parseContentTypes(value) },
-            Ns.href to { value -> input.href = XProcExpression.avt(stepConfig, value) },
+            Ns.href to { value -> input.href = XProcExpression.optionAvt(stepConfig, Ns.href, value) },
             Ns.excludeInlinePrefixes to { value -> stepConfig.typeUtils.parseExcludeInlinePrefixes(value) },
         )
 
@@ -349,10 +349,10 @@ class XplParser internal constructor(val builder: PipelineBuilder) {
             Ns.sequence to { value -> output.sequence = stepConfig.typeUtils.parseBoolean(value) },
             Ns.primary to { value -> output.primary = stepConfig.typeUtils.parseBoolean(value) },
             Ns.contentTypes to { value -> output.contentTypes = stepConfig.typeUtils.parseContentTypes(value) },
-            Ns.href to { value -> output.href = XProcExpression.avt(stepConfig, value) },
+            Ns.href to { value -> output.href = XProcExpression.optionAvt(stepConfig, Ns.href, value) },
             Ns.pipe to { value -> output.pipe = value },
             Ns.excludeInlinePrefixes to { value -> stepConfig.typeUtils.parseExcludeInlinePrefixes(value) },
-            Ns.serialization to { value -> output.serialization = XProcExpression.select(stepConfig, value) },
+            Ns.serialization to { value -> output.serialization = XProcExpression.optionInitializer(stepConfig, Ns.serialization,value) },
         )
 
         processAttributes(node, output, attributeMapping)
@@ -410,9 +410,9 @@ class XplParser internal constructor(val builder: PipelineBuilder) {
 
         if (node.attributes.contains(Ns.select)) {
             if (decl.stepConfig.staticBindings.contains(name)) {
-                option.select = XProcExpression.constant(stepConfig, decl.stepConfig.staticBindings[name]!!, asType, values)
+                option.select = XProcExpression.optionConstantInitializer(stepConfig, name,decl.stepConfig.staticBindings[name]!!, asType, values)
             } else {
-                option.select = XProcExpression.select(stepConfig, node.attributes[Ns.select]!!, asType, false, values)
+                option.select = XProcExpression.optionInitializer(stepConfig, name,node.attributes[Ns.select]!!, asType, false, values)
             }
         }
 
@@ -439,7 +439,7 @@ class XplParser internal constructor(val builder: PipelineBuilder) {
             Ns.asType to { value -> variable.asType = stepConfig.typeUtils.parseSequenceType(value) },
             Ns.select to { _ -> }, // see below
             Ns.collection to { value -> variable.collection = stepConfig.typeUtils.parseBoolean(value) },
-            Ns.href to { value -> variable.href = XProcExpression.avt(stepConfig, value) },
+            Ns.href to { value -> variable.href = XProcExpression.optionAvt(stepConfig, Ns.href, value) },
             Ns.pipe to { value -> variable.pipe = value },
             Ns.excludeInlinePrefixes to { value -> stepConfig.typeUtils.parseExcludeInlinePrefixes(value) }
         )
@@ -451,7 +451,7 @@ class XplParser internal constructor(val builder: PipelineBuilder) {
             val collection = variable.collection == true
             val asType = variable.asType ?: SequenceType.ANY
             val select = node.attributes[Ns.select]!!
-            variable.select = XProcExpression.select(stepConfig, select, asType, collection, emptyList())
+            variable.select = XProcExpression.optionInitializer(stepConfig, Ns.select, select, asType, collection, emptyList())
         }
 
         val elementMapping = mapOf<QName, (ElementNode) -> Unit>(
@@ -486,7 +486,7 @@ class XplParser internal constructor(val builder: PipelineBuilder) {
             Ns.asType to { value -> withOption.asType = stepConfig.typeUtils.parseSequenceType(value) },
             Ns.select to { _ -> },
             Ns.collection to { value -> withOption.collection = stepConfig.typeUtils.parseBoolean(value) },
-            Ns.href to { value -> withOption.href = XProcExpression.avt(stepConfig, value) },
+            Ns.href to { value -> withOption.href = XProcExpression.optionAvt(stepConfig, Ns.href, value) },
             Ns.pipe to { value -> withOption.pipe = value },
             Ns.excludeInlinePrefixes to { value -> stepConfig.typeUtils.parseExcludeInlinePrefixes(value) }
         )
@@ -497,7 +497,7 @@ class XplParser internal constructor(val builder: PipelineBuilder) {
 
         processAttributes(node, withOption, attributeMapping)
 
-        withOption.select = XProcExpression.select(stepConfig, select,
+        withOption.select = XProcExpression.optionInitializer(stepConfig, Ns.select, select,
             withOption.asType ?: SequenceType.ANY, withOption.collection ?: false)
 
         val elementMapping = mapOf<QName, (ElementNode) -> Unit>(
@@ -522,7 +522,7 @@ class XplParser internal constructor(val builder: PipelineBuilder) {
         val href = node.attributes[Ns.href] ?: throw container.stepConfig.exception(XProcError.xsMissingRequiredAttribute(Ns.href))
 
         val dconfig = container.stepConfig.with(Location(node.node))
-        val document = container.document(XProcExpression.avt(dconfig, href))
+        val document = container.document(XProcExpression.optionAvt(dconfig, Ns.href, href))
         val stepConfig = document.stepConfig
 
         stepConfig.updateWith(node.node);
@@ -530,8 +530,8 @@ class XplParser internal constructor(val builder: PipelineBuilder) {
         val attributeMapping = mapOf<QName, (String) -> Unit>(
             Ns.href to { _ -> },
             Ns.contentType to { value -> document.contentType = MediaType.parse(value) },
-            Ns.documentProperties to { value -> document.documentProperties = XProcExpression.select(stepConfig, value) },
-            Ns.parameters to { value -> document.parameters = XProcExpression.select(stepConfig, value) }
+            Ns.documentProperties to { value -> document.documentProperties = XProcExpression.optionInitializer(stepConfig, Ns.documentProperties, value) },
+            Ns.parameters to { value -> document.parameters = XProcExpression.optionInitializer(stepConfig, Ns.parameters, value) }
         )
 
         processAttributes(node, document, attributeMapping)
@@ -557,7 +557,7 @@ class XplParser internal constructor(val builder: PipelineBuilder) {
         inline.stepConfig.updateWith(node.node)
 
         val attributeMapping = mapOf<QName, (String) -> Unit>(
-            Ns.documentProperties to { value -> inline.documentProperties = XProcExpression.select(inline.stepConfig, value) },
+            Ns.documentProperties to { value -> inline.documentProperties = XProcExpression.optionInitializer(inline.stepConfig, Ns.documentProperties, value) },
             Ns.contentType to { value -> inline.contentType = MediaType.parse(value) },
             Ns.encoding to { value -> inline.encoding = value},
             Ns.excludeInlinePrefixes to { value -> inline.stepConfig.typeUtils.parseExcludeInlinePrefixes(value) }
@@ -641,8 +641,8 @@ class XplParser internal constructor(val builder: PipelineBuilder) {
 
         val attributeMapping = mutableMapOf<QName, (String) -> Unit>(
             Ns.port to { value -> input.port = stepConfig.typeUtils.parseNCName(value) },
-            Ns.select to { value -> input.select = XProcExpression.select(stepConfig, value) },
-            Ns.href to { value -> input.href = XProcExpression.avt(stepConfig, value) },
+            Ns.select to { value -> input.select = XProcExpression.optionInitializer(stepConfig, Ns.select, value) },
+            Ns.href to { value -> input.href = XProcExpression.optionAvt(stepConfig, Ns.href, value) },
             Ns.pipe to { value -> input.pipe = value },
             Ns.excludeInlinePrefixes to { value -> stepConfig.typeUtils.parseExcludeInlinePrefixes(value) },
         )
@@ -997,13 +997,13 @@ class XplParser internal constructor(val builder: PipelineBuilder) {
                             if (node.node.nodeName.namespaceUri != NsP.namespace) {
                                 errors.add(XProcError.xsAttributeForbidden(name).at(node.node).exception())
                             } else {
-                                instruction.message(XProcExpression.avt(instruction.stepConfig, value))
+                                instruction.message(XProcExpression.optionAvt(instruction.stepConfig, name, value))
                             }
                         } else {
                             if (node.node.nodeName.namespaceUri == NsP.namespace) {
                                 errors.add(XProcError.xsAttributeInPNamespaceNotAllowed(name).at(node.node).exception())
                             } else {
-                                instruction.message(XProcExpression.avt(instruction.stepConfig, value))
+                                instruction.message(XProcExpression.optionAvt(instruction.stepConfig, name, value))
                             }
                         }
                     }
@@ -1071,7 +1071,7 @@ class XplParser internal constructor(val builder: PipelineBuilder) {
                         if (node.node.nodeName.namespaceUri == NsP.namespace) {
                             atomic.depends(value)
                         } else {
-                            atomic.withOption(name, XProcExpression.avt(atomic.stepConfig, value))
+                            atomic.withOption(name, XProcExpression.optionAvt(atomic.stepConfig, Ns.depends, value))
                         }
                     }
                     NsP.depends -> {
@@ -1121,18 +1121,18 @@ class XplParser internal constructor(val builder: PipelineBuilder) {
                     else -> {
                         if ((atomic.instructionType.namespaceUri == NsP.namespace && name == Ns.message)
                             || (atomic.instructionType.namespaceUri != NsP.namespace && name == NsP.message)) {
-                            atomic.message(XProcExpression.avt(atomic.stepConfig, value))
+                            atomic.message(XProcExpression.optionAvt(atomic.stepConfig, name, value))
                         } else {
                             // This might be an option, or it might be an extension attribute. We can't tell
                             // until we have the declaration. Make options for them (because we need the
                             // atomic.expandText value to do that correctly). Later on, in AtomicStepInstruction
                             // we'll move them into extension attributes if they're not declared.
                             if (atomic.expandText == true) {
-                                atomic.withOption(name, XProcExpression.shortcut(atomic.stepConfig, value), true)
+                                atomic.withOption(name, XProcExpression.optionShortcut(atomic.stepConfig, name, value), true)
                             } else {
                                 // Attribute values are untyped so that "true" will cast to true() etc.
                                 val untypedValue = StringToUntypedAtomic().convert(XdmAtomicValue(value).underlyingValue)
-                                atomic.withOption(name, XProcExpression.constant(atomic.stepConfig, XdmAtomicValue.wrap(untypedValue)), true)
+                                atomic.withOption(name, XProcExpression.optionConstantInitializer(atomic.stepConfig, name, XdmAtomicValue.wrap(untypedValue)), true)
                             }
                         }
                     }

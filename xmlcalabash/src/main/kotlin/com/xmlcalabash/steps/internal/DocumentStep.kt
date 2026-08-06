@@ -1,11 +1,11 @@
 package com.xmlcalabash.steps.internal
 
-import com.xmlcalabash.namespace.Ns
 import com.xmlcalabash.documents.DocumentProperties
-import com.xmlcalabash.documents.XProcDocument
 import com.xmlcalabash.exceptions.XProcError
-import com.xmlcalabash.steps.AbstractAtomicStep
+import com.xmlcalabash.namespace.Ns
 import com.xmlcalabash.runtime.parameters.DocumentStepParameters
+import com.xmlcalabash.steps.AbstractAtomicStep
+import com.xmlcalabash.util.TypeUtils
 import net.sf.saxon.ma.map.MapItem
 import net.sf.saxon.s9api.*
 import java.net.URISyntaxException
@@ -18,7 +18,7 @@ open class DocumentStep(val params: DocumentStepParameters): AbstractAtomicStep(
         if (options.containsKey(Ns.documentProperties)) {
             val docProps = options[Ns.documentProperties]!!.value
             if (docProps is XdmMap) {
-                props.setAll(stepConfig.typeUtils.asMap(stepConfig.typeUtils.forceQNameKeys(docProps.underlyingValue as MapItem)))
+                props.setAll(TypeUtils.asMap(stepConfig.typeUtils.forceQNameKeys(docProps.underlyingValue as MapItem)))
             }
         }
 
@@ -36,7 +36,7 @@ open class DocumentStep(val params: DocumentStepParameters): AbstractAtomicStep(
         if (options.containsKey(Ns.parameters)) {
             val docParams = options[Ns.parameters]!!.value
             if (docParams is XdmMap) {
-                params.putAll(stepConfig.typeUtils.asMap(stepConfig.typeUtils.forceQNameKeys(docParams.underlyingValue as MapItem)))
+                params.putAll(TypeUtils.asMap(stepConfig.typeUtils.forceQNameKeys(docParams.underlyingValue as MapItem)))
             }
         }
 

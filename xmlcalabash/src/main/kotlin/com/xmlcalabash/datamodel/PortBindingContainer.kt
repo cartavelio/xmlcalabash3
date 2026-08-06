@@ -2,6 +2,7 @@ package com.xmlcalabash.datamodel
 
 import com.xmlcalabash.exceptions.XProcError
 import com.xmlcalabash.io.MediaType
+import com.xmlcalabash.namespace.Ns
 import com.xmlcalabash.namespace.NsCx
 import com.xmlcalabash.namespace.NsP
 import com.xmlcalabash.namespace.NsS
@@ -64,7 +65,8 @@ open class PortBindingContainer(parent: XProcInstruction, stepConfig: Instructio
             if (value == null) {
                 _select = null
             } else {
-                _select = value.cast(parent!!.stepConfig.typeUtils.parseSequenceType("item()*"))
+                // FIXME: instructionType is wrong here
+                _select = value.cast(instructionType, parent!!.stepConfig.typeUtils.parseSequenceType("item()*"))
                 for (name in _select!!.details.variableRefs) {
                     val ref = inscopeVariables[name]
                     if (ref == null) {
@@ -94,7 +96,7 @@ open class PortBindingContainer(parent: XProcInstruction, stepConfig: Instructio
             if (value == null) {
                 _href = null
             } else {
-                _href = value.cast(stepConfig.typeUtils.parseXsSequenceType("xs:anyURI"))
+                _href = value.cast(Ns.href, stepConfig.typeUtils.parseXsSequenceType("xs:anyURI"))
             }
         }
 

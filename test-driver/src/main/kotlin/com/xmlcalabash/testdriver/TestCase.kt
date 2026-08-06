@@ -922,7 +922,7 @@ class TestCase(val builder: XmlCalabashBuilder, val xmlCalabash: XmlCalabash, va
                 Supplier<RoleDiagnostic> {
                     RoleDiagnostic(
                         RoleDiagnostic.VARIABLE,
-                        "UNKNOWN",
+                        qname.eqName,
                         0,
                         "XXXX0000"
                     )
@@ -930,7 +930,7 @@ class TestCase(val builder: XmlCalabashBuilder, val xmlCalabash: XmlCalabash, va
             val visitor = ExpressionVisitor.make(compiler.underlyingStaticContext)
             checker.staticTypeCheck(uncheckedExpr, seqtype.underlyingSequenceType, role, visitor)
 
-            result = localConfig.typeUtils.checkType(qname, result, seqtype, emptyList())
+            result = localConfig.typeUtils.checkType(result, seqtype, emptyList(), role)
         }
 
         val doc = XProcDocument.ofJson(result, localConfig)

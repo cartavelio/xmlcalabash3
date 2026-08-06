@@ -434,7 +434,7 @@ open class XsltStep(): AbstractAtomicStep() {
                     if (items.isEmpty()) {
                         val props = DocumentProperties()
                         if (serprops.isNotEmpty()) {
-                            props[Ns.serialization] = stepConfig.typeUtils.asXdmMap(serprops)
+                            props[Ns.serialization] = TypeUtils.asXdmMap(serprops)
                         }
                         receiver.output("secondary", XProcDocument.ofText(XdmEmptySequence.getInstance(), stepConfig, MediaType.XML, props))
                     } else {

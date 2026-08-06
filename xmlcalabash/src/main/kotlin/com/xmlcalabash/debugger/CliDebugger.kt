@@ -11,6 +11,7 @@ import com.xmlcalabash.runtime.LazyValue
 import com.xmlcalabash.runtime.XProcRuntime
 import com.xmlcalabash.runtime.steps.*
 import com.xmlcalabash.steps.AbstractAtomicStep
+import com.xmlcalabash.util.TypeUtils
 import com.xmlcalabash.util.UriUtils
 import net.sf.saxon.om.NamespaceUri
 import net.sf.saxon.s9api.*
@@ -314,7 +315,7 @@ class CliDebugger(val runtime: XProcRuntime): Monitor {
         val selector = exec.load()
         selector.setVariable(a, XdmAtomicValue(json))
         val value = (selector.evaluate() as XdmMap).get("command") as XdmMap
-        val command = stepConfig.typeUtils.asMap(stepConfig.typeUtils.forceQNameKeys(value))
+        val command = TypeUtils.asMap(stepConfig.typeUtils.forceQNameKeys(value))
         val map = mutableMapOf<String, String>()
         for ((key, value) in command) {
             map[key.localName] = value.underlyingValue.stringValue

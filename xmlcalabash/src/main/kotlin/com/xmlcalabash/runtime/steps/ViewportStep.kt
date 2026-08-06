@@ -9,6 +9,7 @@ import com.xmlcalabash.runtime.XProcStepConfiguration
 import com.xmlcalabash.runtime.model.CompoundStepModel
 import com.xmlcalabash.util.MediaClassification
 import com.xmlcalabash.util.S9Api
+import com.xmlcalabash.util.TypeUtils
 import com.xmlcalabash.util.XmlViewportComposer
 import net.sf.saxon.ma.map.MapItem
 import net.sf.saxon.s9api.QName
@@ -40,7 +41,7 @@ open class ViewportStep(config: XProcStepConfiguration, compound: CompoundStepMo
             head.options[Ns.match]!!.first().value as XdmMap
         } else {
             // It must have been resolved statically
-            stepConfig.typeUtils.asXdmMap(params.options[Ns.match]!!.staticValue!!.evaluate(stepConfig).underlyingValue as MapItem)
+            TypeUtils.asXdmMap(params.options[Ns.match]!!.staticValue!!.evaluate(stepConfig).underlyingValue as MapItem)
         }
 
         for (key in matchMap.keySet()) {
