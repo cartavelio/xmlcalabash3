@@ -19,11 +19,11 @@ class InstructionConfiguration(saxonConfig: SaxonConfiguration,
 
     private val _inscopeStepNames = mutableMapOf<String, StepDeclaration>()
     private val _inscopeVariables = mutableMapOf<QName, VariableBindingContainer>()
-    private val _staticBindings = mutableMapOf<QName, XdmValue>()
+    private val _staticBindings = mutableMapOf<QName, XProcExpression>()
 
     val inscopeStepNames: Map<String, StepDeclaration> = _inscopeStepNames
     val inscopeVariables: Map<QName, VariableBindingContainer> = _inscopeVariables
-    val staticBindings: Map<QName, XdmValue> = _staticBindings
+    val staticBindings: Map<QName, XProcExpression> = _staticBindings
     val nextId: String = synchronized(Companion) {
         "IC${++_id}"
     }
@@ -75,7 +75,7 @@ class InstructionConfiguration(saxonConfig: SaxonConfiguration,
         _inscopeVariables[binding.name] = binding
     }
 
-    fun addStaticBinding(name: QName, value: XdmValue) {
+    fun addStaticBinding(name: QName, value: XProcExpression) {
         _staticBindings[name] = value
     }
 

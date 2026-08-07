@@ -1,5 +1,6 @@
 package com.xmlcalabash.datamodel
 
+import com.xmlcalabash.config.StepConfiguration
 import com.xmlcalabash.exceptions.XProcError
 import net.sf.saxon.s9api.QName
 import net.sf.saxon.s9api.XdmValue
@@ -30,6 +31,14 @@ class StaticOptionsManager() {
 
     internal fun markStatic(name: QName) {
         _staticOptions.add(name)
+    }
+
+    internal fun staticBindings(): Set<QName> {
+        return _staticOptions
+    }
+
+    internal fun getStaticValue(name: QName): XProcExpression {
+        return compileTimeOptions[name]!!
     }
 
     fun get(variable: VariableBindingContainer): StaticOptionDetails {
