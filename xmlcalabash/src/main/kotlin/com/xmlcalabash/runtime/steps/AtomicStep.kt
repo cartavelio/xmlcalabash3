@@ -227,13 +227,19 @@ open class AtomicStep(config: XProcStepConfiguration, atomic: AtomicBuiltinStepM
 
         val execContext = stepConfig.saxonConfig.newExecutionContext(stepConfig)
         try {
+            val added = mutableListOf<XProcDocument>()
             for (doc in contextDocuments) {
-                execContext.addProperties(doc)
+                try {
+                    execContext.addProperties(doc)
+                    added.add(doc)
+                } catch (_: Throwable) {
+                    // ignore it; the document just won't be in the context
+                }
             }
 
             runImplementation()
 
-            for (doc in contextDocuments) {
+            for (doc in added) {
                 execContext.removeProperties(doc)
             }
         } finally {
