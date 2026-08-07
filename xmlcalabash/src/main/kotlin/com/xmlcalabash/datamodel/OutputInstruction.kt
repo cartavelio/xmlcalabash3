@@ -36,7 +36,8 @@ class OutputInstruction(parent: XProcInstruction): PortBindingContainer(parent, 
             _serialization = XProcExpression.optionConstantInitializer(stepConfig, Ns.serialization, XdmMap(), stepConfig.qnameMapType)
         } else {
             // If there were preceding static options; we need to make sure they get copied down to here
-            for ((name, value) in parent!!.stepConfig.staticBindings) {
+            for ((name, expr) in parent!!.stepConfig.staticBindings) {
+                val value = expr.evaluate(stepConfig)
                 _serialization!!.setStaticBinding(name, XProcExpression.optionConstantInitializer(parent!!.stepConfig, Ns.serialization, value))
             }
         }

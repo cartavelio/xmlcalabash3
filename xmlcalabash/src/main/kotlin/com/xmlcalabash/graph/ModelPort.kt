@@ -22,7 +22,8 @@ open class ModelPort(val parent: Model, val name: String, val unbound: Boolean, 
         portBinding.primary == true, portBinding.sequence == true, portBinding.contentTypes.toList()) {
         weldedShut = portBinding.weldedShut
         if (portBinding is OutputInstruction) {
-            for ((name, value) in portBinding.stepConfig.staticBindings) {
+            for ((name, expr) in portBinding.stepConfig.staticBindings) {
+                val value = expr.staticValue!!
                 portBinding.serialization.setStaticBinding(name, XProcExpression.optionConstantInitializer(portBinding.stepConfig, Ns.serialization, value));
             }
             serialization = portBinding.serialization.evaluate(portBinding.stepConfig) as XdmMap

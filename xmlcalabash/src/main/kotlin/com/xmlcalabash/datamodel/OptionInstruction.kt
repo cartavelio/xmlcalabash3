@@ -83,7 +83,8 @@ open class OptionInstruction(parent: XProcInstruction, name: QName, stepConfig: 
                 }
             } else {
                 if (static && stepConfig.staticBindings.contains(name)) {
-                    select = XProcExpression.optionConstantInitializer(stepConfig, name, stepConfig.staticBindings[name]!!, asType ?: SequenceType.ANY, values)
+                    val staticValue = stepConfig.staticBindings[name]!!.staticValue!!
+                    select = XProcExpression.optionConstantInitializer(stepConfig, name, staticValue, asType ?: SequenceType.ANY, values)
                 } else {
                     val type = asType
                     if (type != null) {
@@ -135,7 +136,7 @@ open class OptionInstruction(parent: XProcInstruction, name: QName, stepConfig: 
                 throw stepConfig.exception(XProcError.xsShadowStaticOption(name))
             }
             select!!.computeStaticValue(stepConfig, true)
-            stepConfig.addStaticBinding(name, select!!.staticValue!!)
+            stepConfig.addStaticBinding(name, select!!)
         }
 
         super.elaborateInstructions()

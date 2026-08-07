@@ -215,7 +215,7 @@ abstract class CompoundStepDeclaration(parent: XProcInstruction?, stepConfig: In
             option.elaborateInstructions()
             if (option.static) {
                 _staticOptions[option.name] = StaticOptionDetails(option)
-                stepConfig.addStaticBinding(option.name, option.select!!.staticValue!!)
+                stepConfig.addStaticBinding(option.name, option.select!!)
             }
         }
 

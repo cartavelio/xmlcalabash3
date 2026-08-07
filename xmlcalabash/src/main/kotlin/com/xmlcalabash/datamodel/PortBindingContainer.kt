@@ -70,10 +70,15 @@ open class PortBindingContainer(parent: XProcInstruction, stepConfig: Instructio
                 for (name in _select!!.details.variableRefs) {
                     val ref = inscopeVariables[name]
                     if (ref == null) {
-                        throw stepConfig.exception(XProcError.xsXPathStaticError(name))
-                    }
-                    if (ref.canBeResolvedStatically()) {
-                        _select!!.setStaticBinding(name, ref.select!!)
+                        if (stepConfig.staticBindings[name] != null) {
+                            _select!!.setStaticBinding(name, stepConfig.staticBindings[name]!!)
+                        } else {
+                            throw stepConfig.exception(XProcError.xsXPathStaticError(name))
+                        }
+                    } else {
+                        if (ref.canBeResolvedStatically()) {
+                            _select!!.setStaticBinding(name, ref.select!!)
+                        }
                     }
                 }
             }

@@ -189,7 +189,7 @@ class XplParser internal constructor(val builder: PipelineBuilder) {
 
         val elementMapping = mapOf<QName, (ElementNode) -> Unit>(
             NsP.import to { child -> parseImport(library as StepContainerInterface, child) },
-            NsP.importFunctions to { child -> },
+            NsP.importFunctions to { _ -> },
             NsP.option to { child -> parseLibraryOption(library, child) },
             NsP.declareStep to { child -> parseNestedDeclareStep(library, child as DeclareStepNode) },
         )
@@ -211,7 +211,7 @@ class XplParser internal constructor(val builder: PipelineBuilder) {
                 Ns.values to { value -> option.values = stepConfig.typeUtils.parseValues(value) },
                 Ns.static to { value -> option.static = stepConfig.typeUtils.parseBoolean(value) },
                 Ns.required to { value -> option.required = stepConfig.typeUtils.parseBoolean(value) },
-                Ns.select to { value -> option.select = XProcExpression.optionInitializer(stepConfig, Ns.select,value) },
+                Ns.select to { _ -> },
                 Ns.visibility to { value -> option.visibility = stepConfig.typeUtils.parseVisibility(value) }
             )
 
@@ -220,6 +220,26 @@ class XplParser internal constructor(val builder: PipelineBuilder) {
 
             if (!option.static) {
                 throw stepConfig.exception(XProcError.xsLibraryOptionsMustBeStatic(node.name))
+            }
+
+            if (Ns.select !in node.attributes) {
+                errors.add(library.stepConfig.exception(XProcError.xsMissingRequiredAttribute(Ns.select)))
+            } else {
+                val value = XProcExpression.optionInitializer(stepConfig, Ns.select,node.attributes[Ns.select]!!)
+                for (name in builder.staticOptionsManager.staticBindings()) {
+                    if (option.name == name) {
+                        val other = builder.staticOptionsManager.getStaticValue(name)
+                        // This is a pretty coarse test. But I think 71 and 88 are pretty similar so...
+                        if (other.stepConfig.baseUri == option.stepConfig.baseUri) {
+                            throw stepConfig.exception(XProcError.xsDuplicateStaticOption(name))
+                        }
+                        throw stepConfig.exception(XProcError.xsShadowStaticOption(name))
+                    }
+                    value.setStaticBinding(name, builder.staticOptionsManager.getStaticValue(name))
+                }
+                option.select = value
+                builder.staticOptionsManager.markStatic(node.name)
+                builder.staticOptionsManager.compileTimeValue(node.name, value)
             }
         } else {
             if (Ns.name !in node.attributes) {
@@ -300,6 +320,9 @@ class XplParser internal constructor(val builder: PipelineBuilder) {
         val input = decl.input()
         input.stepConfig.updateWith(node.node)
         val stepConfig = input.stepConfig
+        for (name in builder.staticOptionsManager.staticBindings()) {
+            stepConfig.addStaticBinding(name, builder.staticOptionsManager.getStaticValue(name))
+        }
 
         val attributeMapping = mapOf<QName, (String) -> Unit>(
             Ns.port to { value -> input.port = stepConfig.typeUtils.parseNCName(value) },
@@ -385,6 +408,9 @@ class XplParser internal constructor(val builder: PipelineBuilder) {
         val option = decl.option(name)
         val stepConfig = option.stepConfig
         stepConfig.updateWith(node.node)
+        for (name in builder.staticOptionsManager.staticBindings()) {
+            stepConfig.addStaticBinding(name, builder.staticOptionsManager.getStaticValue(name))
+        }
 
         val values = if (Ns.values in node.attributes) {
             stepConfig.typeUtils.parseValues(node.attributes[Ns.values]!!)
@@ -410,7 +436,8 @@ class XplParser internal constructor(val builder: PipelineBuilder) {
 
         if (node.attributes.contains(Ns.select)) {
             if (decl.stepConfig.staticBindings.contains(name)) {
-                option.select = XProcExpression.optionConstantInitializer(stepConfig, name,decl.stepConfig.staticBindings[name]!!, asType, values)
+                val value = decl.stepConfig.staticBindings[name]!!.staticValue!!
+                option.select = XProcExpression.optionConstantInitializer(stepConfig, name,value, asType, values)
             } else {
                 option.select = XProcExpression.optionInitializer(stepConfig, name,node.attributes[Ns.select]!!, asType, false, values)
             }
@@ -451,7 +478,10 @@ class XplParser internal constructor(val builder: PipelineBuilder) {
             val collection = variable.collection == true
             val asType = variable.asType ?: SequenceType.ANY
             val select = node.attributes[Ns.select]!!
-            variable.select = XProcExpression.optionInitializer(stepConfig, Ns.select, select, asType, collection, emptyList())
+            variable.select = XProcExpression.variableInitializer(stepConfig, Ns.select, select, asType, collection, emptyList())
+            for (name in builder.staticOptionsManager.staticBindings()) {
+                variable.select!!.setStaticBinding(name, builder.staticOptionsManager.getStaticValue(name))
+            }
         }
 
         val elementMapping = mapOf<QName, (ElementNode) -> Unit>(
@@ -499,6 +529,9 @@ class XplParser internal constructor(val builder: PipelineBuilder) {
 
         withOption.select = XProcExpression.optionInitializer(stepConfig, Ns.select, select,
             withOption.asType ?: SequenceType.ANY, withOption.collection ?: false)
+        for (name in builder.staticOptionsManager.staticBindings()) {
+            withOption.select!!.setStaticBinding(name, builder.staticOptionsManager.getStaticValue(name))
+        }
 
         val elementMapping = mapOf<QName, (ElementNode) -> Unit>(
             NsP.empty to { child -> parseEmpty(withOption, child) },
@@ -638,6 +671,9 @@ class XplParser internal constructor(val builder: PipelineBuilder) {
         }
         val stepConfig = input.stepConfig
         stepConfig.updateWith(node.node)
+        for (name in builder.staticOptionsManager.staticBindings()) {
+            stepConfig.addStaticBinding(name, builder.staticOptionsManager.getStaticValue(name))
+        }
 
         val attributeMapping = mutableMapOf<QName, (String) -> Unit>(
             Ns.port to { value -> input.port = stepConfig.typeUtils.parseNCName(value) },

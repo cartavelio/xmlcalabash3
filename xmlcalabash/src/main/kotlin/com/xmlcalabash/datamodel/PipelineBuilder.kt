@@ -80,7 +80,7 @@ class PipelineBuilder private constructor(val stepConfig: InstructionConfigurati
         }
 
         for ((optname, value) in staticOptionsManager.useWhenOptions) {
-            stepConfig.addStaticBinding(optname, value)
+            stepConfig.addStaticBinding(optname, XProcExpression.optionConstantInitializer(stepConfig, optname, value))
         }
 
         val decl = DeclareStepInstruction(null, stepConfig.copyNew())
