@@ -16,6 +16,14 @@ The conventional prefix for this namespace in the documentation is <code>cc:</co
 in a configuration file. If a particular option is specified in the configuration file
 <emphasis>and</emphasis> on the command line, the command line value is used.</para>
 
+<para>The value “<literal>any-name</literal>” that occurs in the content model
+of <tag>cc:xml-calabash</tag> indicates that any other elements (not in the
+configuration namespace) are allowed. The pseudo-name
+“<literal>{any-name}*</literal>”, where it occurs among the attributes of a
+configuration element, indicates that any other attributes are allowed.
+Additional configuration elements and attributes may be used by extension steps.
+</para>
+
 <section xml:id="cc.xml-calabash">
 <info>
 <?db filename="cc-xml-calabash"?>
@@ -378,15 +386,16 @@ server metadata) that end with
 <title>cc:namespace</title>
 </info>
 
-<para>Define additional namespace bindings for command line and configuration
-file option values.</para>
+<para>Define additional namespace bindings for expressions used on the command line.</para>
 
 <rng-pattern schema="../../build/xml-calabash.rng"
              name="cc.namespace"/>
 
-<para>This option updates the set of namespaces that XML Calabash uses when evaluating options
-passed on the command line or in the configuration file. This includes both the option names
-and the expressions that define them.</para>
+<para>This option updates the set of namespaces that XML Calabash uses when
+evaluating options passed on the command line. This includes both the option
+names and the expressions that define them. These bindings also apply to names
+and expressions used in <tag>cc:option</tag> elements which are simply added to
+the command line verbatim.</para>
 
 <important>
 <para>This setting has no effect on the in-scope namespaces within a pipeline or
