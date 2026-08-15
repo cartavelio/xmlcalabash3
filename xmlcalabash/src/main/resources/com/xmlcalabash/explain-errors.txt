@@ -1795,6 +1795,15 @@ The cc:xml-schema element must be empty.
 cxerr:XI0055
 The extension name “$1” is not recognized.
 
+cxerr:XI0056/1
+The element name “$1” is not recognized in this context.
+
+cxerr:XI0056/2
+The text “$1” is not allowed in this context.
+
+cxerr:XI0057
+The parameter named “$1” duplicates an attribute with the same name.
+
 cxerr:XI0200
 Invalid option value “$2” for $1.
 

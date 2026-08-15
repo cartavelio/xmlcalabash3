@@ -189,6 +189,53 @@ value in document order applies.</para>
 
 </section>
 
+<section xml:id="cc.param">
+<info>
+<?db filename="cc-param"?>
+<title>cc:param</title>
+</info>
+<para>Several configuration elements allow you to define an arbitrary set of
+properties with additional attributes. Within these elements, you can also use
+<tag>cc:param</tag> to define additional, arbitrary values.</para>
+
+<rng-pattern schema="../../build/xml-calabash.rng"
+             name="cc.param"/>
+
+<para>The distinction
+between attribute values and <tag>cc:param</tag> values is that the
+<tag class="attribute">select</tag> attribute on the <tag>cc:param</tag> will be
+evaluated as an XPath expression and the string value of that result will be
+used as the value of the property. (The <tag class="attribute">name</tag> attribute
+must contain a lexical QName or EQName; it will be evaluated with the in-scope
+namespaces on the <tag>cc:param</tag> element.)</para>
+
+<para>No variables are in-scope for the expression and the context item is the
+<tag>cc:param</tag> element on which the 
+<tag class="attribute">select</tag> attribute appears.</para>
+
+<para>This exists in order to support values that are, for example, URIs.
+If you specify:</para>
+
+<programlisting language="xml"><![CDATA[<cc:paged-media xsl-formatter="…" UserConfig="../config/fop.xconf"/>]]>
+</programlisting>
+
+<para>The value that gets passed to the XSL formatter will be
+“<code>../config/fop.xconf</code>” and that will probably be resolved against
+the current working directory. That may not be useful and may vary depending on
+when and were the pipeline is run. If instead you use:</para>
+
+<programlisting language="xml"><![CDATA[
+<cc:paged-media xsl-formatter="…">
+  <cc:param name="UserConfig" select="resolve-uri('../config/fop.xconf', base-uri(.))"/>
+</cc:paged-media>]]>
+</programlisting>
+
+<para>You can be sure that the value passed to the processor will be an absolute URI resolved
+against the base URI of the <tag>cc:param</tag> element. (If you need a filename,
+not a URI, <code>substring-after(resolve-uri('../config/fop.xconf', base-uri(.)), 'file:')</code>
+will get the value, assuming your configuration file is on the filesystem.)</para>
+</section>
+
 <section xml:id="cc.catalog">
 <info>
 <?db filename="cc-catalog"?>

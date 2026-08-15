@@ -3,5 +3,7 @@
   <cc:mimetype content-type="application/barfoo" extensions="barfoo"/>
   <cc:proxy scheme="http" uri="http://localhost:8888/"/>
   <cc:proxy scheme="https" uri="http://localhost:7777/"/>
-  <cc:send-mail username="fred" password="sekrit" port="999"/>
+  <cc:send-mail username="fred" password="sekrit" cc:other="ignored">
+    <cc:param name="port" select="999"/>
+  </cc:send-mail>
 </cc:xml-calabash>

@@ -2,6 +2,11 @@
   <cc:paged-media css-formatter="https://xmlcalabash.com/paged-media/css-formatter/weasyprint"
                   exePath="/opt/homebrew/bin/weasyprint"/>
   <cc:paged-media css-formatter="https://xmlcalabash.com/paged-media/css-formatter"/>
-  <cc:paged-media xsl-formatter="https://xmlcalabash.com/paged-media/xsl-formatter/fop"
-                  css-formatter="https://xmlcalabash.com/paged-media/css-formatter/antenna-house"/>
+  <cc:paged-media xsl-formatter="https://xmlcalabash.com/paged-media/xsl-formatter/fop">
+    <!-- Substring-after is a bit odd here; it just assures that the unit test
+         passes irrespective of the absolute path of this configuration file. -->
+    <cc:param name="UserConfig"
+              select="substring-after(resolve-uri('../config/fop.xconf', base-uri(.)), '/app/')"/>
+  </cc:paged-media>
+  <cc:paged-media css-formatter="https://xmlcalabash.com/paged-media/css-formatter/antenna-house"/>
 </cc:xml-calabash>

@@ -92,6 +92,13 @@ cc.saxonConfigurationProperty =
         empty
     }
 
+cc.param =
+    element cc:param {
+        attribute name { text },
+        attribute select { text },
+        empty
+    }
+
 cc.serialization =
     element cc:serialization {
         attribute content-type { text },
@@ -119,7 +126,7 @@ cc.serialization =
 #        attribute suppress-indentation { text }?,
 #        attribute undeclare-prefixes { xsd:boolean }?,
 #        attribute version { text }?,
-        empty
+        cc.param*
     }
 
 cc.mimetype =
@@ -134,13 +141,13 @@ cc.pagedMedia =
         attribute css-formatter { text }?,
         attribute xsl-formatter { text }?,
         attribute * - (css-formatter|xsl-formatter) { text }*,
-        empty
+        cc.param*
     }
 
 cc.sendMail =
     element cc:send-mail {
         attribute * { text }*,
-        empty
+        cc.param*
     }
 
 cc.messageReporter =
@@ -153,7 +160,7 @@ cc.visualizer =
     element cc:visualizer {
         attribute name { "silent" | "plain" | "detail" },
         attribute * - name { text }*,
-        empty
+        cc.param*
     }
 
 cc.xmlSchema =
@@ -166,7 +173,7 @@ cc.xqueryProcessor =
     element cc:xquery-processor {
         attribute name { xsd:anyURI },
         attribute * - name { text }*,
-        empty
+        cc.param*
     }
 
 cc.catalog =

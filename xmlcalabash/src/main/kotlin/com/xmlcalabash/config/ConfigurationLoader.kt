@@ -1,6 +1,7 @@
 package com.xmlcalabash.config
 
 import com.xmlcalabash.XmlCalabashBuilder
+import com.xmlcalabash.datamodel.DocumentContextImpl
 import com.xmlcalabash.documents.XProcDocument
 import com.xmlcalabash.exceptions.XProcError
 import com.xmlcalabash.exceptions.XProcException
@@ -50,6 +51,7 @@ class ConfigurationLoader() {
         val ccNamespace = QName(ns, "cc:namespace")
         val ccFallback = QName(ns, "cc:fallback")
         val ccInitializer = QName(ns, "cc:initializer")
+        val ccParam = QName(ns, "cc:param")
 
         private val _class = QName("class")
         private val _count = QName("count")
@@ -307,19 +309,16 @@ class ConfigurationLoader() {
         }
 
         val ctype = MediaType.parse(node.getAttributeValue(Ns.contentType)) // Just for the side effect
+        val properties = mutableMapOf<QName, String>()
         for (attr in node.axisIterator(Axis.ATTRIBUTE)) {
             if (attr.nodeName == Ns.contentType) {
                 continue
             }
-
-            // This seems a little clumsy
-            val map = mutableMapOf<QName, String>()
-            for ((key,value) in builder.serialization.get(ctype) ?: emptyMap()) {
-                map[key] = value
-            }
-            map[attr.nodeName] = attr.stringValue
-            builder.serialization.put(ctype, map)
+            properties[attr.nodeName] = attr.stringValue
         }
+        processParams(node, properties)
+
+        builder.serialization.put(ctype, properties)
     }
 
     private fun parseMimetype(node: XdmNode) {
@@ -330,9 +329,14 @@ class ConfigurationLoader() {
     }
 
     private fun parseSendmail(node: XdmNode) {
+        val properties = mutableMapOf<QName, String>()
         for (attr in node.axisIterator(Axis.ATTRIBUTE)) {
-            if (attr.nodeName.namespaceUri == NamespaceUri.NULL) {
-                builder.sendmail.put(attr.nodeName.localName, attr.underlyingNode.stringValue)
+            properties[attr.nodeName] = attr.stringValue
+        }
+        processParams(node, properties)
+        for ((name, value) in properties) {
+            if (name.namespaceUri == NamespaceUri.NULL) {
+                builder.sendmail.put(name.localName, value)
             }
         }
     }
@@ -348,6 +352,7 @@ class ConfigurationLoader() {
                 else -> properties[attr.nodeName] = attr.stringValue
             }
         }
+        processParams(node, properties)
 
         if (cssFormatter == null && xslFormatter == null) {
             throw XProcError.xiMissingConfigurationAttributes(node.nodeName, "at least one of xsl-formatter or css-formatter is required").exception()
@@ -394,16 +399,22 @@ class ConfigurationLoader() {
 
     private fun parseVisualizer(node: XdmNode) {
         val value = node.getAttributeValue(Ns.name)
-        val options = mutableMapOf<String, String>()
+        val properties = mutableMapOf<QName, String>()
         for (attr in node.axisIterator(Axis.ATTRIBUTE)) {
-            if (attr.nodeName != Ns.name && attr.nodeName.namespaceUri == NamespaceUri.NULL) {
-                options[attr.nodeName.localName] = attr.stringValue
+            properties[attr.nodeName] = attr.stringValue
+        }
+        processParams(node, properties)
+
+        val options = mutableMapOf<String, String>()
+        for ((name, value) in properties) {
+            if (name.namespaceUri == NamespaceUri.NULL && name.localName != "name") {
+                options[name.localName] = value
             }
         }
 
         if (value != null) {
             builder.visualizerName.set(value)
-            if (options.isNotEmpty()) {
+            if (properties.isNotEmpty()) {
                 builder.visualizerName.options = mutableMapOf()
                 builder.visualizerName.options!!.putAll(options)
             }
@@ -484,6 +495,7 @@ class ConfigurationLoader() {
                 }
             }
         }
+        processParams(node, properties)
 
         builder.configuredXQueryProcessors.put(impl, properties)
     }
@@ -784,6 +796,42 @@ class ConfigurationLoader() {
         for (attr in attributes) {
             if (!seen.contains(attr)) {
                 throw XProcError.xiMissingConfigurationAttribute(node.nodeName, attr).exception()
+            }
+        }
+    }
+
+    private fun processParams(node: XdmNode, parameters: MutableMap<QName,String>) {
+        for (child in node.children()) {
+            when (child.nodeKind) {
+                XdmNodeKind.TEXT -> {
+                    if (child.stringValue.trim().isNotEmpty()) {
+                        throw XProcError.xiConfigurationContentInvalid(child.stringValue.trim()).exception()
+                    }
+                }
+                XdmNodeKind.ELEMENT -> {
+                    if (ccParam == child.nodeName) {
+                        checkAttributes(child, listOf(Ns.name, Ns.select))
+
+                        val context = DocumentContextImpl(node.processor)
+                        context.updateWith(child)
+                        val typeUtils = TypeUtils(context)
+
+                        val name = typeUtils.parseQName(child.getAttributeValue(Ns.name))
+                        if (name in parameters) {
+                            throw XProcError.xiConfigurationParamDuplicatesAttribute(name).exception()
+                        }
+
+                        val compiler = node.processor.newXPathCompiler()
+                        val exec = compiler.compile(child.getAttributeValue(Ns.select))
+                        val selector = exec.load()
+                        selector.contextItem = child
+                        val result = selector.evaluate().underlyingValue.stringValue
+                        parameters[name] = result
+                    } else {
+                        throw XProcError.xiConfigurationContentInvalid(child.nodeName).exception()
+                    }
+                }
+                else -> Unit
             }
         }
     }
