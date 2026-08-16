@@ -64,6 +64,7 @@ val xmlbuild = the<XmlCalabashBuildExtension>()
 
 val WHOST = project.findProperty("WHOST") ?: "http://localhost:8246"
 val SHOST = project.findProperty("SHOST") ?: "localhost"
+val ELEMENTAL = project.findProperty("ELEMENTAL") ?: "http://elemental:8090"
 val SMTPPORT = project.findProperty("APIPORT") ?: "1025"
 val APIPORT = project.findProperty("APIPORT") ?: "1080"
 val DEBUG = project.findProperty("DEBUG") ?: "false"
@@ -89,7 +90,7 @@ if (project.findProperty("testPattern") == null) {
     args("-t:${testPattern}",
          "--debug:${DEBUG}",
          "SHOST=${SHOST}", "SMTPPORT=${SMTPPORT}", "APIPORT=${APIPORT}",
-         "WHOST=${WHOST}")
+         "WHOST=${WHOST}", "ELEMENTAL=${ELEMENTAL}")
   }
 }
 
@@ -103,6 +104,18 @@ tasks.register<JavaExec>("test-suite") {
   inputs.file(layout.projectDirectory.file("src/test/resources/exclusions.txt"))
   outputs.file(layout.buildDirectory.file("test-suite-results.xml"))
 
+  doFirst {
+    println(listOf("--title:XProc 3.0 Test Suite",
+       "--require-pass:${requirePass}",
+       "--console:${consoleOutput}",
+       "--dir:${layout.projectDirectory.dir("../tests/3.0-test-suite/test-suite/tests")}",
+       "--report:${layout.buildDirectory.file("test-suite-results.xml").get().asFile}",
+       "--debug:${DEBUG}",
+       "--save-results",
+       "SHOST=${SHOST}", "SMTPPORT=${SMTPPORT}", "APIPORT=${APIPORT}",
+       "WHOST=${WHOST}", "ELEMENTAL=${ELEMENTAL}"))
+  }
+
   args("--title:XProc 3.0 Test Suite",
        "--require-pass:${requirePass}",
        "--console:${consoleOutput}",
@@ -111,7 +124,7 @@ tasks.register<JavaExec>("test-suite") {
        "--debug:${DEBUG}",
        "--save-results",
        "SHOST=${SHOST}", "SMTPPORT=${SMTPPORT}", "APIPORT=${APIPORT}",
-       "WHOST=${WHOST}")
+       "WHOST=${WHOST}", "ELEMENTAL=${ELEMENTAL}")
 }
 
 tasks.register<JavaExec>("extra-suite") {
@@ -132,7 +145,7 @@ tasks.register<JavaExec>("extra-suite") {
        "--debug:${DEBUG}",
        "--save-results",
        "SHOST=${SHOST}", "SMTPPORT=${SMTPPORT}", "APIPORT=${APIPORT}",
-       "WHOST=${WHOST}")
+       "WHOST=${WHOST}", "ELEMENTAL=${ELEMENTAL}")
 }
 
 tasks.register<JavaExec>("selenium") {
@@ -153,7 +166,7 @@ tasks.register<JavaExec>("selenium") {
        "--debug:${DEBUG}",
        "--save-results",
        "SHOST=${SHOST}", "SMTPPORT=${SMTPPORT}", "APIPORT=${APIPORT}",
-       "WHOST=${WHOST}")
+       "WHOST=${WHOST}", "ELEMENTAL=${ELEMENTAL}")
 }
 
 tasks.register<JavaExec>("test-report") {

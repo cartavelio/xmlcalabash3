@@ -193,6 +193,14 @@ class TestCase(val builder: XmlCalabashBuilder, val xmlCalabash: XmlCalabash, va
                 }
             }
 
+            if (features.contains("elemental")) {
+                for (name in listOf(QName("ELEMENTAL"))) {
+                    testOptions.options[name]?.let {
+                        parser.builder.option(name, it)
+                    }
+                }
+            }
+
             messageReporter.clear()
 
             val treeBuilder = SaxonTreeBuilder(testConfig)
