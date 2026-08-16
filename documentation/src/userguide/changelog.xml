@@ -13,6 +13,42 @@ See the commits and pull requests on
 finer detail.</para>
 
 <revhistory>
+<revision xml:id="r3053">
+<revnumber>3.0.53</revnumber>
+<date>2026-08-16</date>
+<revdescription>
+<itemizedlist spacing="compact">
+<listitem><para>Closed <cbissue number="711"/>. Added a <tag>cc:param</tag> element to
+the configuration file so that an extra property can be set by an expression. (This is only for
+configuration options that take arbitrary additional properties, but perhaps it should
+be generalized further.)
+</para></listitem>
+<listitem><para>Closed <cbissue number="803"/>. Attempted to clarify the documentation about
+configuration options and the semantics of the notations used to describe them.
+</para></listitem>
+<listitem><para>Closed <cbissue number="704"/>. Improved resolution of static values
+in instruction expressions.
+</para></listitem>
+<listitem><para>Closed <cbissue number="336"/>. Avoid exceptions when adding documents
+to the execution context.
+</para></listitem>
+<listitem><para>Closed <cbissue number="792"/>. Provide step name and type for messages sent
+to the <tag>cx:pipeline-messages</tag> step.
+</para></listitem>
+<listitem><para>Closed <cbissue number="797"/>. Reworked type checking and type conversion
+(it was a mess). I’ve adopted the Saxon <code>RoleSupplier</code> mechanism
+for diagnostic messages. That should improve the messages, unless I got it wrong
+somewhere.
+</para></listitem>
+<listitem><para>Updated the CI environment to run
+<link xlink:href="https://github.com/evolvedbinary/elemental">Elemental</link>.
+(This is in aid of ongoing work to develop a <tag>cx:elemental</tag> step.)
+</para></listitem>
+<listitem><para>Updated the test suites.
+</para></listitem>
+</itemizedlist>
+</revdescription>
+</revision>
 <revision xml:id="r3052">
 <revnumber>3.0.52</revnumber>
 <date>2026-08-03</date>
