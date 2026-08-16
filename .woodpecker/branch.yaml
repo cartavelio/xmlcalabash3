@@ -41,7 +41,7 @@ steps:
     environment:
       GRADLE_USER_HOME: ./build/.gradle
     commands:
-      - ./gradlew --console=plain --max-workers=2 -PWHOST=http://apache2 -PSHOST=sendria test-driver:test-report
+      - ./gradlew --console=plain --max-workers=2 -PWHOST=http://apache2 -PSHOST=sendria -PELEMENTAL=http://elemental:8080 test-driver:test-report
 
   - name: documentation
     image: xmlcalabash-build
@@ -195,6 +195,11 @@ services:
 
   - name: existdb
     image: existdb/existdb:latest
+    ports:
+      - 8080
+
+  - name: elemental
+    image: evolvedbinary/elemental:latest
     ports:
       - 8080
 
