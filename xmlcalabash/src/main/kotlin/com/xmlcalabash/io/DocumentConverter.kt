@@ -5,7 +5,6 @@ import com.xmlcalabash.documents.DocumentProperties
 import com.xmlcalabash.documents.XProcBinaryDocument
 import com.xmlcalabash.documents.XProcDocument
 import com.xmlcalabash.exceptions.XProcError
-import com.xmlcalabash.util.TypeUtils
 import com.xmlcalabash.namespace.Ns
 import com.xmlcalabash.namespace.NsC
 import com.xmlcalabash.namespace.NsFn
@@ -14,10 +13,12 @@ import com.xmlcalabash.spi.ContentTypeConverterServiceProvider
 import com.xmlcalabash.util.MediaClassification
 import com.xmlcalabash.util.S9Api
 import com.xmlcalabash.util.SaxonTreeBuilder
+import com.xmlcalabash.util.TypeUtils
 import net.sf.saxon.om.NamespaceUri
 import net.sf.saxon.s9api.*
 import nu.validator.htmlparser.common.XmlViolationPolicy
 import nu.validator.htmlparser.dom.HtmlDocumentBuilder
+import org.xml.sax.InputSource
 import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
 import java.nio.charset.Charset
@@ -337,9 +338,11 @@ class DocumentConverter(val stepConfig: StepConfiguration,
             MediaClassification.XHTML, MediaClassification.HTML -> {
                 val text = doc.value.underlyingValue.stringValue
                 val stream = ByteArrayInputStream(text.toByteArray(StandardCharsets.UTF_8))
+                val source = InputSource(stream)
+                source.encoding = "UTF-8"
 
                 val htmlBuilder = HtmlDocumentBuilder(XmlViolationPolicy.ALTER_INFOSET)
-                val html = htmlBuilder.parse(stream)
+                val html = htmlBuilder.parse(source)
                 val builder = doc.context.processor.newDocumentBuilder()
                 builder.isLineNumbering = stepConfig.xmlCalabashConfig.lineNumbering
 
