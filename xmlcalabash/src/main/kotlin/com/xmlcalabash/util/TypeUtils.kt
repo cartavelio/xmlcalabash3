@@ -19,6 +19,7 @@ import net.sf.saxon.s9api.SequenceType
 import net.sf.saxon.sxpath.IndependentContext
 import net.sf.saxon.trans.XPathException
 import net.sf.saxon.type.BuiltInAtomicType
+import net.sf.saxon.type.StringConverter
 import net.sf.saxon.value.*
 import java.net.URI
 import java.net.URISyntaxException
@@ -364,11 +365,17 @@ class TypeUtils(val context: DocumentContext) {
     }
 
     fun checkType(value: XdmValue, sequenceType: SequenceType?, values: List<XdmAtomicValue>, roleSupplier: Supplier<RoleDiagnostic>): XdmValue {
-        var newValue = value
+        // If we get a node, but we want an atomic type, treat it's string value as untyped atomic...
+        var newValue = if (value is XdmNode && sequenceType != null && sequenceType.itemType.underlyingItemType.isAtomicType) {
+            XdmAtomicValue(StringConverter.StringToUntypedAtomic().convert(XdmAtomicValue(value.underlyingNode.stringValue).underlyingValue))
+        } else {
+            value
+        }
+
         if (sequenceType != null) {
             val code = sequenceType.itemType.underlyingItemType.basicAlphaCode
 
-            if (value === XdmEmptySequence.getInstance()) {
+            if (newValue === XdmEmptySequence.getInstance()) {
                 if (sequenceType.occurrenceIndicator == OccurrenceIndicator.ZERO
                     || sequenceType.occurrenceIndicator == OccurrenceIndicator.ZERO_OR_ONE
                     || sequenceType.occurrenceIndicator == OccurrenceIndicator.ZERO_OR_MORE) {
@@ -380,10 +387,10 @@ class TypeUtils(val context: DocumentContext) {
             // We've got a bit of a hack here. If the input is a string, but the type is a
             // map or array, attempt to parse the string. For simple atomic values, like strings
             // or numbers, we don't have to do this
-            newValue = if (value.underlyingValue is StringValue && (code == "FA" || code == "FM")) {
-                parseAsType(value.underlyingValue.stringValue, sequenceType, roleSupplier)
+            newValue = if (newValue.underlyingValue is StringValue && (code == "FA" || code == "FM")) {
+                parseAsType(newValue.underlyingValue.stringValue, sequenceType, roleSupplier)
             } else {
-                validateAsType(value, sequenceType, roleSupplier)
+                validateAsType(newValue, sequenceType, roleSupplier)
             }
         }
 
