@@ -16,12 +16,16 @@ class StaticOptionDetails(val stepConfig: StepConfiguration, val name: QName, va
 
     internal fun override(value: XdmValue) {
         if (!asType.matches(value)) {
-            if (value is XdmAtomicValue && value.primitiveTypeName == NsXs.untypedAtomic && asType.itemType != NsXs.untypedAtomic) {
-                try {
-                    val castValue = stepConfig.typeUtils.xpathPromote(value, asType.itemType.typeName)
-                    return override(castValue)
-                } catch (ex: Exception) {
-                    throw stepConfig.exception(XProcError.xdBadType(value.toString(), TypeUtils.sequenceTypeToString(asType)), ex)
+            if (value is XdmAtomicValue) {
+                // cast untyped atomics with a special case for casting string to xs:anyURI
+                if ((value.primitiveTypeName == NsXs.untypedAtomic && asType.itemType.typeName != NsXs.untypedAtomic)
+                    || (value.primitiveTypeName == NsXs.string && asType.itemType.typeName == NsXs.anyURI)) {
+                    try {
+                        val castValue = stepConfig.typeUtils.xpathPromote(value, asType.itemType.typeName)
+                        return override(castValue)
+                    } catch (ex: Exception) {
+                        throw stepConfig.exception(XProcError.xdBadType(value.toString(), TypeUtils.sequenceTypeToString(asType)), ex)
+                    }
                 }
             }
 
