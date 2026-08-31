@@ -13,6 +13,23 @@ See the commits and pull requests on
 finer detail.</para>
 
 <revhistory>
+<revision xml:id="r3054">
+<revnumber>3.0.54</revnumber>
+<date>2026-08-31</date>
+<revdescription>
+<itemizedlist spacing="compact">
+<listitem><para>Closed <cbissue number="810"/>. Make sure that the HTML
+parser uses the correct encoding.
+</para></listitem>
+<listitem><para>Closed <cbissue number="809"/>. Fixed a couple of errors in
+how type checking/type conversion were applied to nodes and <code>xs:anyURI</code> values.
+</para></listitem>
+<listitem><para>Updated to XML Resolver version 6.1.0, Gradle 9.7.1, and DocBook xslTNG Stylesheets
+version 2.8.4.
+</para></listitem>
+</itemizedlist>
+</revdescription>
+</revision>
 <revision xml:id="r3053">
 <revnumber>3.0.53</revnumber>
 <date>2026-08-16</date>
