@@ -53,11 +53,18 @@ class WrapStep(): AbstractAtomicStep(), ProcessMatchingNodes {
         inGroup.clear()
         inGroup.push(false)
 
-        _matcher = ProcessMatch(stepConfig, this, valueBinding(Ns.match).context.inscopeNamespaces)
-        matcher.process(document.value as XdmNode, pattern)
+        val activeMatcher = ProcessMatch(stepConfig, this, valueBinding(Ns.match).context.inscopeNamespaces)
+        _matcher = activeMatcher
+        try {
+            activeMatcher.process(document.value as XdmNode, pattern)
 
-        val result = XProcDocument.ofXml(matcher.result, stepConfig, document.properties)
-        receiver.output("result", result.with(MediaType.XML))
+            val result = XProcDocument.ofXml(activeMatcher.result, stepConfig, document.properties)
+            receiver.output("result", result.with(MediaType.XML))
+        } finally {
+            if (_matcher === activeMatcher) {
+                _matcher = null
+            }
+        }
     }
 
     override fun reset() {

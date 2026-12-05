@@ -22,17 +22,24 @@ class UnwrapStep(): AbstractAtomicStep(), ProcessMatchingNodes {
 
         val document = queues["source"]!!.first()
         pattern = stringBinding(Ns.match)!!
-        _matcher = ProcessMatch(stepConfig, this, valueBinding(Ns.match).context.inscopeNamespaces)
-        matcher.process(document.value as XdmNode, pattern)
-        val result = matcher.result
+        val activeMatcher = ProcessMatch(stepConfig, this, valueBinding(Ns.match).context.inscopeNamespaces)
+        _matcher = activeMatcher
+        try {
+            activeMatcher.process(document.value as XdmNode, pattern)
+            val result = activeMatcher.result
 
-        // If we unwrap text, it's text. If we unwrap empty, it's XML.
-        if (S9Api.isTextDocument(result) && result.stringValue.isNotEmpty()) {
-            val properties = DocumentProperties(document.properties)
-            properties.remove(Ns.serialization)
-            receiver.output("result", XProcDocument.ofText(result, stepConfig, MediaType.TEXT, properties))
-        } else {
-            receiver.output("result", XProcDocument(result, stepConfig, document.properties))
+            // If we unwrap text, it's text. If we unwrap empty, it's XML.
+            if (S9Api.isTextDocument(result) && result.stringValue.isNotEmpty()) {
+                val properties = DocumentProperties(document.properties)
+                properties.remove(Ns.serialization)
+                receiver.output("result", XProcDocument.ofText(result, stepConfig, MediaType.TEXT, properties))
+            } else {
+                receiver.output("result", XProcDocument(result, stepConfig, document.properties))
+            }
+        } finally {
+            if (_matcher === activeMatcher) {
+                _matcher = null
+            }
         }
     }
 

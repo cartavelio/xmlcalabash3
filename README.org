@@ -62,6 +62,46 @@ Maven releases are available [[https://central.sonatype.com/][Maven Central]].
 Snapshot releases of current development are available from
 [[https://central.sonatype.com/service/rest/repository/browse/maven-snapshots/][the snapshot repository]].
 
+* Building and testing from source
+
+Use the checked-in Gradle wrapper. A Java 17 launcher is supported; Gradle's
+toolchain resolver supplies the Java 11 compiler/runtime required by the existing
+build conventions. Do not change the bytecode target or dependency versions to
+run a local test.
+
+Initialize the pinned public test fixtures with
+~git submodule update --init --recursive~ before running the suite.
+
+The non-publishing unit-test command used by CI is:
+
+#+BEGIN_SRC sh
+./gradlew --console=plain --max-workers=2 test
+#+END_SRC
+
+CI sets ~SKIP_EE_TESTS=true~ when a Saxon EE licence is unavailable, and supplies
+the SMTP service for mail tests. The separate integration job runs
+~test-driver:test-report~ with its HTTP, mail and database services; unit tests
+do not replace that job. To build the normal core JAR and run its tests, use
+~./gradlew --console=plain --max-workers=2 :xmlcalabash:build~.
+
+For the wrap/unwrap matcher lifetime regression, run:
+
+#+BEGIN_SRC sh
+./gradlew --console=plain --max-workers=2 :xmlcalabash:test --tests com.xmlcalabash.test.MatcherLifetimeTest
+#+END_SRC
+
+~steps/WrapStep.kt~ and ~steps/UnwrapStep.kt~ keep their matcher available through
+synchronous traversal and output, then release that invocation's handle in
+~finally~. ~MatcherLifetimeTest.kt~ checks retained output, document properties,
+errors, cancellation, reuse and lazy consumers with synthetic data. The
+cancellation test joins its executing thread; signalling abort alone does not
+establish that traversal has stopped. Concurrent use of one step instance is
+not supported. Separate instances can run concurrently.
+
+There is no configured source formatter/linter task. Keep the surrounding Kotlin
+style and use ~git diff --check~ to check patch whitespace. Existing compiler
+warnings and disabled environment-dependent tests are not new suppressions.
+
 * Reporting issues
 :PROPERTIES:
 :CUSTOM_ID: issues
