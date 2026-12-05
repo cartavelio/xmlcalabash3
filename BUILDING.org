@@ -1,7 +1,8 @@
 #+TITLE: Building XML Calabash
 
-The build uses Gradle with build scripts written in the Kotlin flavored DSL. At
-the time of this writing, Gradle 9.5.1 is used.
+The build uses Gradle with build scripts written in the Kotlin flavored DSL.
+Use the checked-in Gradle wrapper; its pinned distribution is defined in
+[[file:gradle/wrapper/gradle-wrapper.properties][gradle/wrapper/gradle-wrapper.properties]].
 
 * Prerequisites
 :PROPERTIES:
@@ -13,6 +14,10 @@ compatibility with Java 11, but…
 
 + The Polyglot steps and the BaseX extension steps require Java 17
 + The test driver requires Java 21 (because the Apache Jena components used for RDF are built with Java 21.)
+
+A Java 17 launcher is supported; Gradle's toolchain resolver supplies the
+compiler/runtime required by each module. Do not change the bytecode target or
+dependency versions to run a local test.
 
 Building should work on macOS or Linux. I don’t routinely build on Windows, but
 it should work. Might work. Bug reports welcome, but it’s not a priority.
@@ -34,7 +39,7 @@ Other useful build targets:
 
 + ~documentation:reference~ and ~documentation:userguide~ build the guides
 + ~xmlcalabash:apidocs~ and ~dokkaHtmlMultiModule~ build the API documentation
-+ ~test~ runs the unit tests (they should all pass)
++ ~test~ runs the unit tests (see below)
 + ~test-report~ runs the test suites (see below)
 + ~quick-report~ runs the test suites (see below), except the Selenium tests
 
@@ -57,6 +62,39 @@ repository's Java toolchain targets. This check does not run the root ~test~
 task, extension database tests, or the ~test-driver:test-report~ conformance
 suites. The existing Woodpecker jobs cover the broader service-backed build.
 
+* Running the unit tests
+
+Initialize the pinned public test fixtures as described under
+[[#test-suites][Running the test suites]] before running the suite.
+
+The non-publishing unit-test command used by CI is:
+
+#+begin_src sh
+./gradlew --console=plain --max-workers=2 test
+#+end_src
+
+CI sets ~SKIP_EE_TESTS=true~ when a Saxon EE licence is unavailable, and supplies
+the SMTP service for mail tests. Unit tests do not replace the separate
+integration job described below. To build the normal core JAR and run its tests,
+use ~./gradlew --console=plain --max-workers=2 :xmlcalabash:build~.
+
+For the wrap/unwrap matcher lifetime regression, run:
+
+#+begin_src sh
+./gradlew --console=plain --max-workers=2 :xmlcalabash:test --tests com.xmlcalabash.test.MatcherLifetimeTest
+#+end_src
+
+~MatcherLifetimeTest.kt~ checks that wrap and unwrap keep their matcher available
+through synchronous traversal and output, then release that invocation's handle
+in ~finally~. It also checks retained output, document properties, errors,
+cancellation, reuse and lazy consumers with synthetic data. The cancellation
+test joins its executing thread; signalling abort alone does not establish that
+traversal has stopped. Concurrent use of one step instance is not supported.
+Separate instances can run concurrently.
+
+There is no configured source formatter/linter task. Keep the surrounding Kotlin
+style and use ~git diff --check~ to check patch whitespace.
+
 * Running the test suites
 :PROPERTIES:
 :CUSTOM_ID: test-suites
@@ -65,9 +103,11 @@ suites. The existing Woodpecker jobs cover the broader service-backed build.
 Make sure you have the up-to-date test suites:
 
 #+begin_src sh
-git submodule init
-git submodule update
+git submodule update --init --recursive
 #+end_src
+
+The CI integration job runs ~test-driver:test-report~ with its HTTP, mail and
+database services.
 
 A variety of tests (all of the ~p:http-request~ tests, but also others) require access to an HTTP server. 
 The ~p:send-mail~ test requies access to an SMTP server.
