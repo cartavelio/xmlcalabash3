@@ -40,6 +40,23 @@ Other useful build targets:
 
 The build requires network access to download all of the Maven components and the EXProc zip file.
 
+** GitHub pull request validation
+
+The GitHub Actions ~Core build and tests~ workflow runs on a public Ubuntu
+runner with Java 17 and the checked-in Gradle wrapper. After checking out the
+pinned test-suite submodules and starting the public Sendria mail fixture on
+localhost ports 1025 and 1080 for ~CxSendMail~, it runs:
+
+#+begin_src sh
+./gradlew --console=plain --max-workers=2 :xmlcalabash:test :xmlcalabash:build
+#+end_src
+
+This builds the core library and runs its normal unit tests, including any
+matcher regression tests in ~xmlcalabash/src/test~. Gradle retains the
+repository's Java toolchain targets. This check does not run the root ~test~
+task, extension database tests, or the ~test-driver:test-report~ conformance
+suites. The existing Woodpecker jobs cover the broader service-backed build.
+
 * Running the test suites
 :PROPERTIES:
 :CUSTOM_ID: test-suites
