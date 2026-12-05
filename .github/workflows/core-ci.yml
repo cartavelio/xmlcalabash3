@@ -1,0 +1,38 @@
+name: Core build and tests
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  core:
+    name: Java 17 core build and tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    services:
+      sendria:
+        # Same public mail-test fixture as tests/3.0-test-suite/docker/docker-compose.yml.
+        image: msztolcman/sendria:v2.2.2.0@sha256:6884821f5386c17aece8dfb67d6d13d4ae1e520e6159e2501af26f61eb137045
+        ports:
+          - 1025:1025
+          - 1080:1080
+        options: >-
+          --health-cmd "python3 -c \"import urllib.request; urllib.request.urlopen('http://127.0.0.1:1080/api/messages/')\""
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 12
+    steps:
+      - name: Check out source and pinned test fixtures
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+          submodules: recursive
+      - name: Set up Java 17
+        uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Build core and run its unit tests
+        run: ./gradlew --console=plain --max-workers=2 :xmlcalabash:test :xmlcalabash:build
