@@ -1,20 +1,17 @@
 package com.xmlcalabash.steps
 
-import com.xmlcalabash.documents.XProcDocument
 import com.xmlcalabash.exceptions.XProcError
 import com.xmlcalabash.namespace.Ns
 import com.xmlcalabash.runtime.ProcessMatch
 import com.xmlcalabash.runtime.ProcessMatchingNodes
 import com.xmlcalabash.util.S9Api
 import net.sf.saxon.om.AttributeMap
-import net.sf.saxon.om.EmptyAttributeMap
 import net.sf.saxon.om.NamespaceUri
 import net.sf.saxon.s9api.Axis
 import net.sf.saxon.s9api.QName
 import net.sf.saxon.s9api.XdmNode
 
 class AddAttributeStep(): AbstractAtomicStep(), ProcessMatchingNodes {
-    lateinit var document: XProcDocument
     var matchPattern = "/*"
     var attName = Ns.attributeName // anything not-null, will be replaced in run()
     var attValue = ""
@@ -24,7 +21,7 @@ class AddAttributeStep(): AbstractAtomicStep(), ProcessMatchingNodes {
 
     override fun run() {
         super.run()
-        document = queues["source"]!!.first()
+        val document = queues["source"]!!.first()
 
         attName = qnameBinding(Ns.attributeName)!!
         forbidNamespaceAttribute(attName)
@@ -32,13 +29,16 @@ class AddAttributeStep(): AbstractAtomicStep(), ProcessMatchingNodes {
         attValue = stringBinding(Ns.attributeValue)!!
 
         matchPattern = stringBinding(Ns.match)!!
-        _matcher = processMatcher(Ns.match)
-        matcher.process(document.value as XdmNode, matchPattern)
-
-        val doc = matcher.result
-        val result = document.with(doc)
-
-        receiver.output("result", result)
+        val activeMatcher = processMatcher(Ns.match)
+        _matcher = activeMatcher
+        try {
+            activeMatcher.process(document.value as XdmNode, matchPattern)
+            receiver.output("result", document.with(activeMatcher.result))
+        } finally {
+            if (_matcher === activeMatcher) {
+                _matcher = null
+            }
+        }
     }
 
     override fun startDocument(node: XdmNode): Boolean {

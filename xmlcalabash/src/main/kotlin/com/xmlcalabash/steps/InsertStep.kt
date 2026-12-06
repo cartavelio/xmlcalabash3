@@ -31,14 +31,24 @@ class InsertStep(): AbstractAtomicStep(), ProcessMatchingNodes {
 
         val document = queues["source"]!!.first()
 
-        insertions.clear()
-        insertions.addAll(queues["insertion"]!!)
+        val activeInsertions = queues["insertion"]!!.toMutableList()
+        insertions = activeInsertions
 
         pattern = stringBinding(Ns.match)!!
         position = stringBinding(Ns.position)!!
-        _matcher = ProcessMatch(stepConfig, this, valueBinding(Ns.match).context.inscopeNamespaces)
-        matcher.process(document.value as XdmNode, pattern)
-        receiver.output("result", XProcDocument.ofXml(matcher.result, stepConfig, document.properties))
+        val activeMatcher = ProcessMatch(stepConfig, this, valueBinding(Ns.match).context.inscopeNamespaces)
+        _matcher = activeMatcher
+        try {
+            activeMatcher.process(document.value as XdmNode, pattern)
+            receiver.output("result", XProcDocument.ofXml(activeMatcher.result, stepConfig, document.properties))
+        } finally {
+            if (_matcher === activeMatcher) {
+                _matcher = null
+            }
+            if (insertions === activeInsertions) {
+                insertions.clear()
+            }
+        }
     }
 
     override fun reset() {

@@ -20,6 +20,11 @@ class SaxonErrorReporter(val stepConfig: StepConfiguration): ErrorReporter {
     val errorMessages: List<Report>
         get() = _errorMessages
 
+    internal fun clear() {
+        _error = null
+        _errorMessages.clear()
+    }
+
     override fun report(error: XmlProcessingError?) {
         if (error == null) {
             stepConfig.error({ "Saxon error reporter called with null error?"} )

@@ -11,7 +11,6 @@ import com.xmlcalabash.runtime.RuntimeEnvironment
 import com.xmlcalabash.runtime.XProcStepConfiguration
 import com.xmlcalabash.runtime.model.CompoundStepModel
 import com.xmlcalabash.runtime.model.StepModel
-import com.xmlcalabash.steps.internal.ExpressionStep
 import kotlinx.coroutines.*
 import net.sf.saxon.s9api.QName
 import net.sf.saxon.s9api.XdmValue
@@ -384,11 +383,9 @@ abstract class CompoundStep(config: XProcStepConfiguration, compound: CompoundSt
                 }
                 runMe.runStep(this)
                 synchronized(atomicOptionValues) {
-                    if (runMe.externalValue == null) {
-                        atomicOptionValues[runMe.externalName] = LazyValue(runMe.stepConfig, (runMe.implementation as ExpressionStep).expression, stepConfig)
-                    } else {
-                        atomicOptionValues[runMe.externalName] = LazyValue(XProcDocument.ofValue(runMe.externalValue!!.value, runMe.stepConfig), stepConfig)
-                    }
+                    // Reuse the emitted lazy value, which owns this invocation's
+                    // bindings, rather than evaluating the graph definition again.
+                    atomicOptionValues[runMe.externalName] = LazyValue(runMe.takeResult(), stepConfig)
                 }
             } else {
                 runMe.runStep(this)

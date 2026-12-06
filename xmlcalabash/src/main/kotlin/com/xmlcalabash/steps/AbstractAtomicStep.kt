@@ -118,6 +118,12 @@ abstract class AbstractAtomicStep(): XProcStep {
     }
 
     override fun reset() {
+        releaseInputs()
+    }
+
+    // Completion releases input ownership, without resetting extension settings or
+    // other state that a compound step needs when it reuses this implementation.
+    internal open fun releaseInputs() {
         _options.clear()
         for ((key, _) in _queues) {
             _queues[key] = emptyList()

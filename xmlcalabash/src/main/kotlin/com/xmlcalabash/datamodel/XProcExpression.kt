@@ -330,6 +330,24 @@ abstract class XProcExpression(val stepConfig: StepConfiguration, val asType: Se
         return newSteps
     }
 
+    // The graph owns the expression definition. A delayed result must own a
+    // separate evaluation, so resetting/reusing a step cannot change its context.
+    internal fun copyForEvaluation(): XProcExpression {
+        val copy = when (this) {
+            is XProcSelectExpression -> XProcSelectExpression.newInstance(stepConfig, select, asType, collection, values)
+            is XProcAvtExpression -> XProcAvtExpression.newInstance(stepConfig, avt, asType, values)
+            is XProcConstantExpression -> XProcConstantExpression.newInstance(stepConfig, staticValue!!, asType, values)
+            is XProcErrorExpression -> XProcErrorExpression.newInstance(stepConfig)
+            else -> throw UnsupportedOperationException("Cannot copy expression: ${javaClass.name}")
+        }
+        copy._details = _details
+        copy.roleSupplier = roleSupplier
+        copy.staticVariableBindings.putAll(staticVariableBindings)
+        copy.checkedStatic = checkedStatic
+        copy._staticValue = _staticValue
+        return copy
+    }
+
     fun reset() {
         variableBindings.clear()
         contextItem = null

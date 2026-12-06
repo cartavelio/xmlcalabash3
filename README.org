@@ -65,7 +65,7 @@ Snapshot releases of current development are available from
 * Building and testing from source
 
 See [[file:BUILDING.org][Building XML Calabash]] for prerequisites, build commands, test services,
-the matcher lifetime regression command, and source style checks.
+the output and matcher lifetime regression commands, and source style checks.
 
 * Reporting issues
 :PROPERTIES:

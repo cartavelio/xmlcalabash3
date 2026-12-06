@@ -20,7 +20,7 @@ import java.net.URI
 
 open class XProcDocument internal constructor() {
     val id = ++_id
-    private var _valueFunction: () -> LazyDocumentValue = { -> LazyDocumentValue(XdmEmptySequence.getInstance(), DocumentProperties()) }
+    private var _valueFunction: (() -> LazyDocumentValue)? = null
     protected var _value: XdmValue? = null
     protected lateinit var _context: DocumentContext
     protected val _properties = DocumentProperties()
@@ -47,7 +47,8 @@ open class XProcDocument internal constructor() {
     private fun evaluate(): XdmValue {
         synchronized(this) {
             if (_value == null) {
-                val lazyResult = _valueFunction()
+                val lazyResult = _valueFunction!!()
+                _valueFunction = null
                 _value = lazyResult.value
 
                 adjustValue()
