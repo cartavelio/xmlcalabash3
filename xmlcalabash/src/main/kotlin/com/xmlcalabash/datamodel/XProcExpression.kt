@@ -336,6 +336,7 @@ abstract class XProcExpression(val stepConfig: StepConfiguration, val asType: Se
         val copy = when (this) {
             is XProcSelectExpression -> XProcSelectExpression.newInstance(stepConfig, select, asType, collection, values)
             is XProcAvtExpression -> XProcAvtExpression.newInstance(stepConfig, avt, asType, values)
+            is XProcMatchExpression -> XProcMatchExpression.newInstance(stepConfig, match)
             is XProcConstantExpression -> XProcConstantExpression.newInstance(stepConfig, staticValue!!, asType, values)
             is XProcErrorExpression -> XProcErrorExpression.newInstance(stepConfig)
             else -> throw UnsupportedOperationException("Cannot copy expression: ${javaClass.name}")
