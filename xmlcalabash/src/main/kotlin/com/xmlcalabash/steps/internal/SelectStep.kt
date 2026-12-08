@@ -12,20 +12,21 @@ open class SelectStep(val params: SelectStepParameters): AbstractAtomicStep() {
     override fun run() {
         super.run()
         val documents = queues["source"]!!
+        val select = params.select.copyForEvaluation()
 
         for (document in documents) {
-            params.select.reset()
-            params.select.contextItem = document
+            select.reset()
+            select.contextItem = document
 
-            for (vname in params.select.variableRefs) {
+            for (vname in select.variableRefs) {
                 if (options.containsKey(vname)) {
-                    params.select.setBinding(vname, options[vname]!!.value)
+                    select.setBinding(vname, options[vname]!!.value)
                 }
             }
 
-            val result = params.select.evaluate(params.select.stepConfig)
+            val result = select.evaluate(select.stepConfig)
 
-            for (doc in S9Api.makeDocuments(params.select.stepConfig, result)) {
+            for (doc in S9Api.makeDocuments(select.stepConfig, result)) {
                 val props = DocumentProperties(document.properties)
                 for ((name, value) in doc.properties.asMap()) {
                     props[name] = value

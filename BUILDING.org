@@ -92,6 +92,24 @@ test joins its executing thread; signalling abort alone does not establish that
 traversal has stopped. Concurrent use of one step instance is not supported.
 Separate instances can run concurrently.
 
+For completed-output and input lifetime regressions, run:
+
+#+begin_src sh
+./gradlew --console=plain --max-workers=2 :xmlcalabash:test --tests com.xmlcalabash.test.OutputLifetimeTest --tests com.xmlcalabash.test.MatcherLifetimeTest
+#+end_src
+
+~OutputLifetimeTest.kt~ exercises ~XsltStep~ output destinations and context,
+~AddAttributeStep~/~InsertStep~ matchers, and the runtime's completed input
+queues. Its one- and twelve-copy synthetic chains retain the pipeline and final
+output while checking that completed producers release earlier trees. It also
+checks delayed primary, raw and secondary results, serialization and character
+maps, callback failures, cancellation, reuse, reentrant output, and lazy bindings
+through choose, for-each and viewport. ~ExpressionStep~ gives each emitted lazy
+document its own expression evaluation; reset and subsequent invocations must
+not replace a delayed consumer's context or change when its errors are raised.
+Completion releases input ownership separately from reset. Guard input remains
+available until the choose scheduler consumes its boolean value.
+
 There is no configured source formatter/linter task. Keep the surrounding Kotlin
 style and use ~git diff --check~ to check patch whitespace.
 

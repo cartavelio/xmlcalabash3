@@ -37,7 +37,10 @@ open class XsltStep(): AbstractAtomicStep() {
     }
 
     val sources = mutableListOf<XProcDocument>()
-    lateinit var stylesheet: XProcDocument
+    private var stylesheetDocument: XProcDocument? = null
+    var stylesheet: XProcDocument
+        get() = stylesheetDocument ?: throw IllegalStateException("No active stylesheet")
+        set(value) { stylesheetDocument = value }
     lateinit var errorReporter: SaxonErrorReporter
 
     val parameters = mutableMapOf<QName,XdmValue>()
@@ -67,8 +70,10 @@ open class XsltStep(): AbstractAtomicStep() {
     override fun setup(stepConfig: XProcStepConfiguration, receiver: com.xmlcalabash.runtime.api.Receiver, stepParams: RuntimeStepParameters) {
         super.setup(stepConfig, receiver, stepParams)
         stepName = stepParams.stepName
-        errorReporter = SaxonErrorReporter(stepConfig)
-        stepConfig.saxonConfig.configuration.setErrorReporterFactory { config -> errorReporter }
+        val reporter = SaxonErrorReporter(stepConfig)
+        errorReporter = reporter
+        // Capturing this step here retains its inputs through the shared configuration.
+        stepConfig.saxonConfig.configuration.setErrorReporterFactory { _ -> reporter }
     }
 
     override fun extensionAttributes(attributes: Map<QName, String>, staticOptions: Map<QName, XdmValue>) {
@@ -77,6 +82,14 @@ open class XsltStep(): AbstractAtomicStep() {
     }
 
     override fun run() {
+        try {
+            runTransformation()
+        } finally {
+            releaseTransformation()
+        }
+    }
+
+    private fun runTransformation() {
         super.run()
         sources.addAll(queues["source"]!!)
         stylesheet = queues["stylesheet"]!!.first()
@@ -118,7 +131,13 @@ open class XsltStep(): AbstractAtomicStep() {
 
     override fun reset() {
         super.reset()
+        releaseTransformation()
+        forceEmptyGlobalContextItem = false
+    }
+
+    private fun releaseTransformation() {
         sources.clear()
+        stylesheetDocument = null
 
         parameters.clear()
         staticParameters.clear()
@@ -130,10 +149,12 @@ open class XsltStep(): AbstractAtomicStep() {
         templateTunnelParameters.clear()
         outputBaseUri = null
         terminationError = null
-        forceEmptyGlobalContextItem = false
         primaryDestination = null
         primaryOutputProperties.clear()
         characterMaps = null
+        if (::errorReporter.isInitialized) {
+            errorReporter.clear()
+        }
     }
 
     private fun xslt30() {
@@ -228,6 +249,7 @@ open class XsltStep(): AbstractAtomicStep() {
         }
 
         transformer.setSchemaValidationMode(ValidationMode.DEFAULT)
+        transformer.errorReporter = errorReporter
         transformer.getUnderlyingController().setUnparsedTextURIResolver(unparsedTextURIResolver)
 
         transformer.resourceResolver = stepConfig.environment.documentManager

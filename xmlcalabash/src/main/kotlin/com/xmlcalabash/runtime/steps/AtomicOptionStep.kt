@@ -16,6 +16,7 @@ class AtomicOptionStep(config: XProcStepConfiguration, atomic: AtomicBuiltinStep
             _externalValue = value
         }
     internal val atomicOptionValues = mutableMapOf<QName, LazyValue>()
+    private var result: XProcDocument? = null
 
     override val stepTimeout: Duration = Duration.ZERO
 
@@ -30,7 +31,28 @@ class AtomicOptionStep(config: XProcStepConfiguration, atomic: AtomicBuiltinStep
     }
 
     override fun run() {
-        super.run()
+        result = null
+        try {
+            super.run()
+        } catch (ex: Throwable) {
+            result = null
+            throw ex
+        } finally {
+            atomicOptionValues.clear()
+        }
+    }
+
+    override fun output(port: String, document: XProcDocument) {
+        if (port == "result") {
+            result = document
+        }
+        super.output(port, document)
+    }
+
+    internal fun takeResult(): XProcDocument {
+        val document = result ?: throw IllegalStateException("Option produced no value")
+        result = null
+        return document
     }
 
     override fun runImplementation() {

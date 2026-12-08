@@ -37,8 +37,9 @@ open class ExpressionStep(val params: ExpressionStepParameters): AbstractAtomicS
         }
 
         // Expression steps are unusual in that source may not exist
-        contextItems.clear()
-        contextItems.addAll(queues["source"] ?: emptyList())
+        val contextItems = (queues["source"] ?: emptyList()).toList()
+        val expression = params.expression.copyForEvaluation()
+        val stepConfig = stepConfig
 
         logger.debug { "  Expression: ${params.expression}" }
         logger.debug { "  Context items: ${contextItems.size}" }
@@ -112,7 +113,7 @@ open class ExpressionStep(val params: ExpressionStepParameters): AbstractAtomicS
                 var value = expression.evaluate(stepConfig)
                 if (value != XdmEmptySequence.getInstance()
                     && expression.asType.underlyingSequenceType.primaryType == BuiltInAtomicType.ANY_URI && stepConfig.baseUri != null) {
-                    value= XdmAtomicValue(UriUtils.resolve(stepConfig.baseUri!!, value.underlyingValue.stringValue))
+                    value= XdmAtomicValue(UriUtils.resolve(stepConfig.baseUri, value.underlyingValue.stringValue))
                 }
 
                 var properties: DocumentProperties = DocumentProperties()

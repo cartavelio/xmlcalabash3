@@ -244,6 +244,8 @@ open class AtomicStep(config: XProcStepConfiguration, atomic: AtomicBuiltinStepM
             }
         } finally {
             stepConfig.saxonConfig.releaseExecutionContext()
+            implementation.releaseInputs()
+            contextDocuments.clear()
         }
 
         for ((_, rpair) in receiver) {
