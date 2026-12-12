@@ -10,9 +10,9 @@ import org.gradle.api.GradleException
 
 object ExternalDependencies {
     val steps = mapOf<String,List<String>>(
-        "xmlcalabash" to listOf("org.jetbrains.kotlin:kotlin-stdlib:2.1.20",
+        "xmlcalabash" to listOf("org.jetbrains.kotlin:kotlin-stdlib:2.5.0",
             "org.jetbrains.kotlinx:kotlinx-coroutines-core:1.10.2",
-            "org.jetbrains.kotlin:kotlin-reflect:2.1.20",
+            "org.jetbrains.kotlin:kotlin-reflect:2.5.0",
 
             "com.fasterxml.jackson.dataformat:jackson-dataformat-csv:2.21.3",
             "com.fasterxml.jackson.dataformat:jackson-dataformat-toml:2.21.3",

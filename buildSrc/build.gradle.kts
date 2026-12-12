@@ -1,3 +1,5 @@
+import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+
 // Read the configuration properties from the "main" project so that I don't have to
 // maintain them in two places.
 layout.projectDirectory.file("../gradle.properties").asFile.readLines().forEach { input ->
@@ -26,12 +28,26 @@ repositories {
     maven { url = uri("https://maven.saxonica.com/maven") }
 }
 
+// Gradle's embedded Kotlin compiles the build logic. Keep its Java and Kotlin
+// targets aligned independently of the JDK used to execute Gradle.
+java {
+  sourceCompatibility = JavaVersion.VERSION_17
+  targetCompatibility = JavaVersion.VERSION_17
+}
+
+kotlin {
+  compilerOptions.jvmTarget.set(JvmTarget.JVM_17)
+}
+
+tasks.withType<JavaCompile>().configureEach {
+  options.release.set(17)
+}
+
 val saxonGroup = project.findProperty("saxonGroup")
 val saxonArtifact = project.findProperty("saxonArtifact")
 val saxonVersion = project.findProperty("saxonVersion")
 
 dependencies {
-  implementation("org.jetbrains.kotlin:kotlin-gradle-plugin:2.3.21")
   implementation(libs.kotlin.gradle.plugin)
   implementation("nu.validator.htmlparser:htmlparser:1.4")
   implementation("${saxonGroup}:${saxonArtifact}:${saxonVersion}")

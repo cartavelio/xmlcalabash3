@@ -127,8 +127,8 @@
       <artifact id="python" version="23.1.5"/>
     </group>
     <group id="org.jetbrains.kotlin">
-      <artifact id="kotlin-reflect" version="2.1.20"/>
-      <artifact id="kotlin-stdlib" version="2.1.20"/>
+      <artifact id="kotlin-reflect" version="2.5.0"/>
+      <artifact id="kotlin-stdlib" version="2.5.0"/>
     </group>
     <group id="org.jetbrains.kotlinx">
       <artifact id="kotlinx-coroutines-core" version="1.10.2"/>

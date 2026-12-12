@@ -20,4 +20,14 @@
   </p:with-input>
 </cx:template-kotlin>
 
+<p:xslt>
+  <p:with-input port="stylesheet">
+    <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" version="3.0">
+      <xsl:template match="/result">
+        <summary><xsl:value-of select="json || ' JSON, ' || markup || ' markup, ' || text || ' text, ' || binary || ' binary'"/></summary>
+      </xsl:template>
+    </xsl:stylesheet>
+  </p:with-input>
+</p:xslt>
+
 </p:declare-step>
