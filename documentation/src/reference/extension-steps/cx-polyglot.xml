@@ -211,8 +211,9 @@ will be the text that appears on standard output interpreted according to the
 
 <refsection>
 <title>Dependencies</title>
-<para>To use the polyglot steps, you must use GraalVM 21.0.2 or a compatible
-release. You will also need to include the extension dependency:</para>
+<para>To use the polyglot steps, you must use Java 17 or a later JVM compatible
+with the GraalVM Polyglot dependencies listed below. You will also need to
+include the extension dependency:</para>
 
 <itemizedlist spacing="compact">
 <listitem>
