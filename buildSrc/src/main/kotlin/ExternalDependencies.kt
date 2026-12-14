@@ -89,9 +89,9 @@ object ExternalDependencies {
             "org.apache.pdfbox:pdfbox-io:3.0.7",
             "org.apache.pdfbox:xmpbox:3.0.7"),
 
-        "polyglot" to listOf("org.graalvm.polyglot:polyglot:23.1.5",
-            "org.graalvm.polyglot:js:23.1.5",
-            "org.graalvm.polyglot:python:23.1.5"),
+        "polyglot" to listOf("org.graalvm.polyglot:polyglot:25.6.5.1",
+            "org.graalvm.polyglot:js:25.6.5.1",
+            "org.graalvm.polyglot:python:25.6.5.1"),
 
         "railroad" to listOf("de.bottlecaps.rr:rr-lib:2.5",
             "de.bottlecaps.ebnf-convert:ebnf-convert-lib:0.72"),

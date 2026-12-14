@@ -122,9 +122,9 @@
       <artifact id="dec" version="0.1.2"/>
     </group>
     <group id="org.graalvm.polyglot">
-      <artifact id="js" version="23.1.5"/>
-      <artifact id="polyglot" version="23.1.5"/>
-      <artifact id="python" version="23.1.5"/>
+      <artifact id="js" version="25.6.5.1"/>
+      <artifact id="polyglot" version="25.6.5.1"/>
+      <artifact id="python" version="25.6.5.1"/>
     </group>
     <group id="org.jetbrains.kotlin">
       <artifact id="kotlin-reflect" version="2.5.0"/>
