@@ -2,6 +2,7 @@ import com.xmlcalabash.build.ExternalDependencies
 
 import org.jetbrains.kotlin.gradle.tasks.KotlinCompile
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+import org.jetbrains.kotlin.gradle.dsl.KotlinVersion
 
 plugins {
   id("org.jetbrains.kotlin.jvm")
@@ -49,6 +50,7 @@ configurations.all {
 }
 
 dependencies {
+  implementation(platform("org.jetbrains.kotlin:kotlin-bom:${ExternalDependencies.version("org.jetbrains.kotlin:kotlin-stdlib")}"))
   implementation("${saxonGroup}:${saxonArtifact}:${saxonVersion}")
   implementation("org.apache.logging.log4j:log4j-api-kotlin:1.4.0")
 
@@ -68,8 +70,35 @@ dependencies {
 
 java {
     toolchain {
-        languageVersion = JavaLanguageVersion.of(11)
+        languageVersion = JavaLanguageVersion.of(27)
+        vendor = JvmVendorSpec.ADOPTIUM
     }
+    sourceCompatibility = JavaVersion.VERSION_11
+    targetCompatibility = JavaVersion.VERSION_11
+}
+
+// The build/test JDK is independent of the minimum JVM supported by consumers.
+// Modules with newer dependencies override targetCompatibility below this convention.
+val consumerJavaVersion = providers.provider {
+    extensions.getByType<JavaPluginExtension>().targetCompatibility.majorVersion
+}
+
+tasks.withType<JavaCompile>().configureEach {
+    options.release.set(consumerJavaVersion.map { it.toInt() })
+}
+
+tasks.withType<KotlinCompile>().configureEach {
+    compilerOptions {
+        languageVersion.set(KotlinVersion.KOTLIN_2_5)
+        apiVersion.set(KotlinVersion.KOTLIN_2_5)
+        jvmTarget.set(consumerJavaVersion.map { JvmTarget.fromTarget(it) })
+        // Also reject references to JDK APIs newer than the consumer's Java version.
+        freeCompilerArgs.add(consumerJavaVersion.map { "-Xjdk-release=${it}" })
+    }
+}
+
+tasks.withType<JavaExec>().configureEach {
+    javaLauncher.set(javaToolchains.launcherFor(java.toolchain))
 }
 
 tasks.named<Test>("test") {

@@ -4,17 +4,21 @@ import java.io.ByteArrayOutputStream
 import java.io.InputStream
 import java.io.InputStreamReader
 import java.io.File
+import java.time.DateTimeException
+import java.time.Instant
 import java.time.ZoneId
 import java.time.ZonedDateTime
 import java.time.format.DateTimeFormatter
 import java.time.temporal.ChronoUnit
 
 import org.gradle.api.artifacts.Configuration
+import org.gradle.api.GradleException
 import org.gradle.api.Plugin
 import org.gradle.api.Project
 import org.gradle.api.provider.Property
 import org.gradle.api.provider.MapProperty
 import org.gradle.api.provider.Provider
+import org.gradle.api.tasks.bundling.AbstractArchiveTask
 import org.gradle.kotlin.dsl.create
 
 interface XmlCalabashBuildExtension {
@@ -134,7 +138,24 @@ internal class ProcessOutputReader(val stream: InputStream,
 
 class XmlCalabashBuildPlugin : Plugin<Project> {
   override fun apply(project: Project) {
-    val buildTime = ZonedDateTime.now(ZoneId.of("UTC")).truncatedTo(ChronoUnit.SECONDS);
+    val utc = ZoneId.of("UTC")
+    val buildTime = project.providers.environmentVariable("SOURCE_DATE_EPOCH").orNull?.let { value ->
+      val epoch = value.toLongOrNull()
+      if (epoch == null || epoch < 0) {
+        throw GradleException("SOURCE_DATE_EPOCH must be non-negative Unix time in seconds")
+      }
+      try {
+        Instant.ofEpochSecond(epoch).atZone(utc)
+      } catch (ex: DateTimeException) {
+        throw GradleException("SOURCE_DATE_EPOCH is outside the supported date range", ex)
+      }
+    } ?: ZonedDateTime.now(utc).truncatedTo(ChronoUnit.SECONDS)
+
+    project.tasks.withType(AbstractArchiveTask::class.java).configureEach {
+      isPreserveFileTimestamps = false
+      isReproducibleFileOrder = true
+    }
+
     val extension = project.extensions.create<XmlCalabashBuildExtension>("xmlcalabash")
     extension.project.set(project)
     extension.group.set(project.findProperty("xmlcalabashGroup").toString())

@@ -31,13 +31,6 @@ configurations.forEach {
   it.exclude("net.sf.saxon.Saxon-HE")
 }
 
-var graalvm_version: String? = null
-ExternalDependencies.of(listOf("polyglot")).forEach {
-  if (it.contains("polyglot:polyglot:")) {
-    graalvm_version = it.split(":").last()
-  }
-}
-
 dependencies {
   implementation(project(":xmlcalabash"))
   ExternalDependencies.of(listOf("polyglot")).forEach {
@@ -47,34 +40,13 @@ dependencies {
 }
 
 java {
-    toolchain {
-        languageVersion = JavaLanguageVersion.of(17)
-    }
+    sourceCompatibility = JavaVersion.VERSION_17
+    targetCompatibility = JavaVersion.VERSION_17
 }
 
 val xmlbuild = the<XmlCalabashBuildExtension>()
 
 val isGraalVM = Files.exists(Paths.get("${System.getProperty("java.home")}/lib/graalvm"))
-val jvmDefaultArgs = if (isGraalVM) {
-  // None required...
-  listOf<String>()
-} else {
-  configurations {
-    create("compilerClasspath") {
-      isCanBeResolved = true
-    }
-  }
-  
-  dependencies {
-    "compilerClasspath"("org.graalvm.compiler:compiler:${graalvm_version}")
-  }
-  
-  val compilerDependencies = configurations.getByName("compilerClasspath")
-      .filter { it.name.endsWith(".jar") }  // Filter out POMs
-
-  listOf("-XX:+UnlockExperimentalVMOptions", "-XX:+EnableJVMCI",
-         "--upgrade-module-path=${compilerDependencies.asPath}")
-}
 
 if (isGraalVM) {
   println("Building with GraalVM Java version ${System.getProperty("java.version")}")
@@ -101,10 +73,6 @@ val javadocJar = tasks.register<Jar>("javadocJar") {
   dependsOn("dokkaJavadoc")
   archiveClassifier = "javadoc"
   from(tasks.dokkaJavadoc)
-}
-
-tasks.withType<Test> {
-  jvmArgs(jvmDefaultArgs)
 }
 
 tasks.register("stage-release") {

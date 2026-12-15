@@ -10,9 +10,9 @@ import org.gradle.api.GradleException
 
 object ExternalDependencies {
     val steps = mapOf<String,List<String>>(
-        "xmlcalabash" to listOf("org.jetbrains.kotlin:kotlin-stdlib:2.1.20",
+        "xmlcalabash" to listOf("org.jetbrains.kotlin:kotlin-stdlib:2.5.0",
             "org.jetbrains.kotlinx:kotlinx-coroutines-core:1.10.2",
-            "org.jetbrains.kotlin:kotlin-reflect:2.1.20",
+            "org.jetbrains.kotlin:kotlin-reflect:2.5.0",
 
             "com.fasterxml.jackson.dataformat:jackson-dataformat-csv:2.21.3",
             "com.fasterxml.jackson.dataformat:jackson-dataformat-toml:2.21.3",
@@ -89,9 +89,9 @@ object ExternalDependencies {
             "org.apache.pdfbox:pdfbox-io:3.0.7",
             "org.apache.pdfbox:xmpbox:3.0.7"),
 
-        "polyglot" to listOf("org.graalvm.polyglot:polyglot:23.1.5",
-            "org.graalvm.polyglot:js:23.1.5",
-            "org.graalvm.polyglot:python:23.1.5"),
+        "polyglot" to listOf("org.graalvm.polyglot:polyglot:25.6.5.1",
+            "org.graalvm.polyglot:js:25.6.5.1",
+            "org.graalvm.polyglot:python:25.6.5.1"),
 
         "railroad" to listOf("de.bottlecaps.rr:rr-lib:2.5",
             "de.bottlecaps.ebnf-convert:ebnf-convert-lib:0.72"),

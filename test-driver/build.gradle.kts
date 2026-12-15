@@ -54,10 +54,9 @@ dependencies {
 }
 
 java {
-  toolchain {
-    // Must be 21 for the RDF tests
-    languageVersion = JavaLanguageVersion.of(21)
-  }
+  // The RDF dependencies require Java 21 for consumers.
+  sourceCompatibility = JavaVersion.VERSION_21
+  targetCompatibility = JavaVersion.VERSION_21
 }
 
 val xmlbuild = the<XmlCalabashBuildExtension>()

@@ -1,6 +1,7 @@
 import com.xmlcalabash.XmlCalabash
 import com.xmlcalabash.util.BufferingReceiver
-import org.junit.jupiter.api.Assertions.fail
+import net.sf.saxon.s9api.XdmNode
+import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 
 class SmokeTestTemplate {
@@ -14,13 +15,13 @@ class SmokeTestTemplate {
         val receiver = BufferingReceiver()
         exec.receiver = receiver
 
-        try {
-            exec.run()
-        } catch (ex: Exception) {
-            fail()
-        }
+        exec.run()
 
-        val result = receiver.outputs["result"]!!.first()
-        System.out.println(result.value)
+        val results = receiver.outputs["result"]!!
+        assertEquals(1, results.size)
+        val result = results.single().value as XdmNode
+        // The four fixture inputs contain two JSON documents, one text and one XML.
+        // The stylesheet runs after the service-loaded Kotlin extension step.
+        assertEquals("2 JSON, 1 markup, 1 text, 0 binary", result.stringValue)
     }
 }
