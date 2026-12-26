@@ -5,9 +5,8 @@ XML Calabash 3.x (Cartavelio fork) — Third-Party Notices
 Release JARs built by .github/workflows/release.yml publish ONLY the compiled
 XML Calabash engine JAR (xmlcalabash-<version>.jar) and CLI launcher JAR
 (xmlcalabash-app-<version>.jar). Third-party runtime dependency JARs (including
-Saxon, Jing, XML Resolver, Kotlin stdlib, optional extension step libraries, and
-xmlcalabash/lib/Alternate_XfoJavaCtl.jar) and the external exproc-contrib.zip
-archive are NOT bundled in these JARs.
+Saxon, Jing, XML Resolver, Kotlin stdlib, and optional extension step libraries)
+and the external exproc-contrib.zip archive are NOT bundled in these JARs.
 
 The notices below cover XML Calabash itself and third-party code or resources
 compiled or packaged directly into those two JARs.

@@ -11,7 +11,6 @@ dependencies {
       exclude(group="net.sf.saxon", module="Saxon-HE")
     }
   }
-  implementation(files("lib/"))
 
   ExternalDependencies.of(listOf("asciidoctor", "diagramming", "ebnf-convert",
                                  "epubcheck", "find", "json-patch", "jsonpath",

@@ -176,7 +176,7 @@ class ConfigfileTest {
         Assertions.assertTrue(info.assertConfiguration(mapOf(
             "cssFormatter" to listOf(Pair(URI.create("https://xmlcalabash.com/paged-media/css-formatter/weasyprint"), mapOf(QName("exePath") to "/opt/homebrew/bin/weasyprint")),
                 Pair(URI.create("https://xmlcalabash.com/paged-media/css-formatter"), emptyMap()),
-                Pair(URI.create("https://xmlcalabash.com/paged-media/css-formatter/antenna-house"), emptyMap())),
+                Pair(URI.create("https://xmlcalabash.com/paged-media/css-formatter/prince"), emptyMap())),
             "xslFormatter" to listOf(Pair(URI.create("https://xmlcalabash.com/paged-media/xsl-formatter/fop"), mapOf(QName("UserConfig") to "src/test/resources/config/fop.xconf")))
         )).isEmpty())
     }
