@@ -8,5 +8,5 @@
     <cc:param name="UserConfig"
               select="substring-after(resolve-uri('../config/fop.xconf', base-uri(.)), '/app/')"/>
   </cc:paged-media>
-  <cc:paged-media css-formatter="https://xmlcalabash.com/paged-media/css-formatter/antenna-house"/>
+  <cc:paged-media css-formatter="https://xmlcalabash.com/paged-media/css-formatter/prince"/>
 </cc:xml-calabash>

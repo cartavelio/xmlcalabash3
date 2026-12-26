@@ -1,0 +1,155 @@
+name: Release engine and launcher JARs
+
+on:
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: 'Immutable fork release tag (required when publish=true, e.g. 3.0.54-cartavelio.1)'
+        required: false
+        default: ''
+        type: string
+      publish:
+        description: 'Publish an immutable GitHub Release for this main commit (false = dry-run)'
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ inputs.release_tag || github.run_id }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build, test, and stage release JARs
+    if: ${{ github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    permissions:
+      contents: read
+    services:
+      sendria:
+        image: msztolcman/sendria:v2.2.2.0@sha256:6884821f5386c17aece8dfb67d6d13d4ae1e520e6159e2501af26f61eb137045
+        ports: [1025:1025, 1080:1080]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { ref: '${{ github.sha }}', submodules: recursive, persist-credentials: false }
+      - id: java
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with: { distribution: temurin, java-version: '27.0.1.1+4' }
+      - name: Build, test, verify, and stage
+        env:
+          INPUT_PUBLISH: ${{ inputs.publish }}
+          INPUT_RELEASE_TAG: ${{ inputs.release_tag }}
+          JAVA_VERSION: ${{ steps.java.outputs.version }}
+          TZ: UTC
+          LC_ALL: C.UTF-8
+          LANG: C.UTF-8
+          SKIP_EE_TESTS: 'true'
+        run: |
+          set -euo pipefail
+          tag_re='^[0-9]+\.[0-9]+\.[0-9]+-[A-Za-z0-9][A-Za-z0-9._-]{0,63}$'
+          if [ "$INPUT_PUBLISH" = "true" ] && [ -z "$INPUT_RELEASE_TAG" ]; then echo "release_tag is required when publish=true" >&2; exit 1; fi
+          if [ -n "$INPUT_RELEASE_TAG" ]; then
+            if [[ ! "$INPUT_RELEASE_TAG" =~ $tag_re ]] || [[ "$INPUT_RELEASE_TAG" == *".."* ]]; then echo "invalid release_tag: $INPUT_RELEASE_TAG" >&2; exit 1; fi
+          fi
+          head_sha="$(git rev-parse HEAD)" || { echo "failed to resolve HEAD commit" >&2; exit 1; }
+          if [ "$head_sha" != "$GITHUB_SHA" ]; then echo "HEAD ($head_sha) does not match GITHUB_SHA ($GITHUB_SHA)" >&2; exit 1; fi
+          if [ -n "$(git status --porcelain)" ]; then echo "working tree is not clean" >&2; exit 1; fi
+          curl -fsS --retry 20 --retry-delay 2 --retry-all-errors http://127.0.0.1:1080/api/messages/ >/dev/null
+          export SOURCE_DATE_EPOCH="$(git show -s --format=%ct HEAD)"
+          ./gradlew --console=plain --max-workers=2 --no-daemon --no-build-cache \
+            -x downloadContrib -x exprocContribDate -x exprocContrib \
+            :xmlcalabash:test :app:test :xmlcalabash:jar :app:jar
+          ver="$(sed -n 's/^xmlcalabashVersion=//p' gradle.properties | tr -d '\r')"
+          if [ -z "$ver" ]; then echo "xmlcalabashVersion is empty in gradle.properties" >&2; exit 1; fi
+          if [[ ! "$ver" =~ ^[0-9]+\.[0-9]+\.[0-9]+([.-][A-Za-z0-9]+)*$ ]]; then echo "invalid xmlcalabashVersion: $ver" >&2; exit 1; fi
+          if [ -e xmlcalabash/build/exproc-contrib ]; then echo "unexpected exproc-contrib directory: xmlcalabash/build/exproc-contrib" >&2; exit 1; fi
+          if [ -e xmlcalabash/build/exproc-contrib.zip ]; then echo "unexpected exproc-contrib archive: xmlcalabash/build/exproc-contrib.zip" >&2; exit 1; fi
+          eng="xmlcalabash/build/libs/xmlcalabash-${ver}.jar"
+          app="app/build/libs/xmlcalabash-app-${ver}.jar"
+          jar tf "$eng" > "$RUNNER_TEMP/eng.list" || { echo "failed to list engine JAR: $eng" >&2; exit 1; }
+          jar tf "$app" > "$RUNNER_TEMP/app.list" || { echo "failed to list launcher JAR: $app" >&2; exit 1; }
+          grep -Fxq 'com/xmlcalabash/XmlCalabash.class' "$RUNNER_TEMP/eng.list" || { echo "engine JAR missing com/xmlcalabash/XmlCalabash.class" >&2; exit 1; }
+          grep -Fxq 'com/xmlcalabash/schxslt2-1.11.2/LICENSE' "$RUNNER_TEMP/eng.list" || { echo "engine JAR missing com/xmlcalabash/schxslt2-1.11.2/LICENSE" >&2; exit 1; }
+          if grep -Eiq '\.jar$' "$RUNNER_TEMP/eng.list"; then echo "engine JAR contains prohibited nested JAR" >&2; exit 1; fi
+          if grep -Eq '(^org/xmlresolver/|exproc-contrib-last-modified\.txt$)' "$RUNNER_TEMP/eng.list"; then echo "engine JAR contains prohibited exproc-contrib entry" >&2; exit 1; fi
+          if grep -Eq '(^jp/co/antenna/|^(javax|com/sun)/media/jai/|^net/sourceforge/plantuml/|^(net/sf/saxon|com/saxonica|com/thaiopensource)/)' "$RUNNER_TEMP/eng.list"; then echo "engine JAR contains prohibited third-party entry" >&2; exit 1; fi
+          grep -v '/$' "$RUNNER_TEMP/eng.list" > "$RUNNER_TEMP/eng.files" || [ "$?" -eq 1 ]
+          if [ ! -s "$RUNNER_TEMP/eng.files" ]; then echo "engine JAR contains no file entries" >&2; exit 1; fi
+          if grep -Evq '^(META-INF/|com/xmlcalabash/|logback\.xml$)' "$RUNNER_TEMP/eng.files"; then echo "engine JAR contains unexpected package or entry" >&2; exit 1; fi
+          grep -Fxq 'com/xmlcalabash/app/Main.class' "$RUNNER_TEMP/app.list" || { echo "launcher JAR missing com/xmlcalabash/app/Main.class" >&2; exit 1; }
+          grep -Fxq 'com/xmlcalabash/help.txt' "$RUNNER_TEMP/app.list" || { echo "launcher JAR missing com/xmlcalabash/help.txt" >&2; exit 1; }
+          unzip -p "$app" META-INF/MANIFEST.MF > "$RUNNER_TEMP/app.mf.raw" || { echo "failed to read META-INF/MANIFEST.MF from $app" >&2; exit 1; }
+          tr -d '\r' < "$RUNNER_TEMP/app.mf.raw" > "$RUNNER_TEMP/app.mf"
+          grep -Fxq 'Main-Class: com.xmlcalabash.app.Main' "$RUNNER_TEMP/app.mf" || { echo "launcher JAR manifest missing Main-Class: com.xmlcalabash.app.Main" >&2; exit 1; }
+          if grep -Eiq '\.jar$' "$RUNNER_TEMP/app.list"; then echo "launcher JAR contains prohibited nested JAR" >&2; exit 1; fi
+          grep -v '/$' "$RUNNER_TEMP/app.list" > "$RUNNER_TEMP/app.files" || [ "$?" -eq 1 ]
+          if [ ! -s "$RUNNER_TEMP/app.files" ]; then echo "launcher JAR contains no file entries" >&2; exit 1; fi
+          if grep -Evq '^(META-INF/|com/xmlcalabash/)' "$RUNNER_TEMP/app.files"; then echo "launcher JAR contains unexpected package or entry" >&2; exit 1; fi
+          out="$RUNNER_TEMP/release"
+          rm -rf "$out"
+          mkdir -p "$out"
+          cp "$eng" "$app" LICENSE THIRD-PARTY-NOTICES.txt "$out/"
+          gradle_url="$(sed -n 's/^distributionUrl=//p' gradle/wrapper/gradle-wrapper.properties | tr -d '\r\\')"
+          gradle_sha="$(sed -n 's/^distributionSha256Sum=//p' gradle/wrapper/gradle-wrapper.properties | tr -d '\r')"
+          cat > "$out/PROVENANCE.txt" <<EOF
+          repository: ${GITHUB_REPOSITORY}
+          commit: ${GITHUB_SHA}
+          tree: $(git rev-parse 'HEAD^{tree}')
+          source_date_epoch: ${SOURCE_DATE_EPOCH}
+          jdk: temurin ${JAVA_VERSION}
+          gradle: ${gradle_url} (sha256:${gradle_sha})
+          tasks: -x downloadContrib -x exprocContribDate -x exprocContrib :xmlcalabash:test :app:test :xmlcalabash:jar :app:jar
+          run_url: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}
+          EOF
+          (
+            cd "$out"
+            sha256sum "xmlcalabash-${ver}.jar" "xmlcalabash-app-${ver}.jar" LICENSE THIRD-PARTY-NOTICES.txt PROVENANCE.txt > SHA256SUMS
+            sha256sum --check SHA256SUMS
+          )
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with: { name: xmlcalabash-release, path: '${{ runner.temp }}/release/', if-no-files-found: error, overwrite: false, retention-days: 14 }
+
+  publish:
+    name: Publish immutable GitHub Release
+    needs: build
+    if: ${{ inputs.publish == true && github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with: { name: xmlcalabash-release, path: '${{ runner.temp }}/release' }
+      - name: Verify checksums and publish immutable release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          INPUT_RELEASE_TAG: ${{ inputs.release_tag }}
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/release"
+          ( cd "$out" && sha256sum --check SHA256SUMS ) || { echo "SHA256SUMS verification failed" >&2; exit 1; }
+          grep -Fxq "commit: ${GITHUB_SHA}" "$out/PROVENANCE.txt" || { echo "PROVENANCE.txt commit does not match GITHUB_SHA (${GITHUB_SHA})" >&2; exit 1; }
+          tag_re='^[0-9]+\.[0-9]+\.[0-9]+-[A-Za-z0-9][A-Za-z0-9._-]{0,63}$'
+          if [ -z "$INPUT_RELEASE_TAG" ]; then echo "release_tag is required" >&2; exit 1; fi
+          if [[ ! "$INPUT_RELEASE_TAG" =~ $tag_re ]] || [[ "$INPUT_RELEASE_TAG" == *".."* ]]; then echo "invalid release_tag: $INPUT_RELEASE_TAG" >&2; exit 1; fi
+          for endpoint in "git/ref/tags/${INPUT_RELEASE_TAG}" "releases/tags/${INPUT_RELEASE_TAG}"; do
+            code="$(curl -sS -o /dev/null -w '%{http_code}' -H "Authorization: Bearer ${GH_TOKEN}" -H 'Accept: application/vnd.github+json' "${GITHUB_API_URL}/repos/${GITHUB_REPOSITORY}/${endpoint}")" || { echo "failed to query ${endpoint}" >&2; exit 1; }
+            if [ "$code" != "404" ]; then echo "${endpoint} returned HTTP ${code}; refusing to overwrite" >&2; exit 1; fi
+          done
+          gh api --paginate "repos/${GITHUB_REPOSITORY}/releases" --jq '.[].tag_name // empty' > "$RUNNER_TEMP/existing-tags.txt" || { echo "failed to query existing release tags" >&2; exit 1; }
+          if grep -Fxq "$INPUT_RELEASE_TAG" "$RUNNER_TEMP/existing-tags.txt"; then echo "release tag already exists: ${INPUT_RELEASE_TAG}" >&2; exit 1; fi
+          release_title="XML Calabash ${INPUT_RELEASE_TAG}"
+          gh api --paginate "repos/${GITHUB_REPOSITORY}/releases" --jq '.[].name // empty' > "$RUNNER_TEMP/existing-names.txt" || { echo "failed to query existing release names" >&2; exit 1; }
+          if grep -Fxq "$release_title" "$RUNNER_TEMP/existing-names.txt"; then echo "release name already exists: ${release_title}" >&2; exit 1; fi
+          if grep -Fxq "$INPUT_RELEASE_TAG" "$RUNNER_TEMP/existing-names.txt"; then echo "release name already exists: ${INPUT_RELEASE_TAG}" >&2; exit 1; fi
+          mapfile -t files < <(awk '{print $2}' "$out/SHA256SUMS")
+          if [ "${#files[@]}" -eq 0 ]; then echo "SHA256SUMS listed no files" >&2; exit 1; fi
+          (
+            cd "$out"
+            gh release create "$INPUT_RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+              --title "$release_title" --notes-file PROVENANCE.txt "${files[@]}" SHA256SUMS
+          )

@@ -73,10 +73,6 @@ with the <tag>cc:paged-media</tag> element as described in the
 </thead>
 <tbody>
 <row>
-  <entry><uri>https://xmlcalabash.com/paged-media/xsl-formatter/antenna-house</uri></entry>
-  <entry><link linkend="xsl-antennahouse">Antenna House</link></entry>
-</row>
-<row>
   <entry><uri>https://xmlcalabash.com/paged-media/xsl-formatter/fop</uri></entry>
   <entry><link linkend="xsl-apachefop">Apache FOP</link></entry>
 </row>
@@ -89,66 +85,6 @@ with the <tag>cc:paged-media</tag> element as described in the
 system, and satisfy its licensing requirements. The XML Calabash distribution includes
 only the open source Apache FOP processor.</para>
 </important>
-
-<refsection xml:id="xsl-antennahouse">
-<title>Antenna House</title>
-
-<para>In order to use the Antenna House formatter, you must install and configure
-<link xlink:href="https://www.antennahouse.com/formatter-v7">Antenna House Formatter</link>.</para>
-
-<para>You can configure the formatter with
-<link xlink:href="../../userguide/current/configuration.html#cc.paged-media">a
-configuration property</link> or via the <option>parameters</option> option.
-The following configuration options are supported:</para>
-
-<informaltable>
-<tgroup cols="2">
-<colspec colwidth="2*"/>
-<colspec colwidth="1*"/>
-<thead>
-<row><entry>Property name</entry><entry>Type</entry></row>
-</thead>
-<tbody>
-<row><entry><literal>EmbedAllFontsEx</literal></entry><entry>string: “part”, “base14”, or “all”</entry></row>
-<row><entry><literal>ExitLevel</literal></entry><entry>integer</entry></row>
-<row><entry><literal>ImageCompression</literal></entry><entry>integer</entry></row>
-<row><entry><literal>NoAccessibility</literal></entry><entry>boolean</entry></row>
-<row><entry><literal>NoAddingOrChangingComments</literal></entry><entry>boolean</entry></row>
-<row><entry><literal>NoAssembleDoc</literal></entry><entry>boolean</entry></row>
-<row><entry><literal>NoChanging</literal></entry><entry>boolean</entry></row>
-<row><entry><literal>NoContentCopying</literal></entry><entry>boolean</entry></row>
-<row><entry><literal>NoFillForm</literal></entry><entry>boolean</entry></row>
-<row><entry><literal>NoPrinting</literal></entry><entry>boolean</entry></row>
-<row><entry><literal>OptionFileURI</literal></entry><entry>string</entry></row>
-<row><entry><literal>OwnersPassword</literal></entry><entry>string</entry></row>
-<row><entry><literal>TwoPassFormatting</literal></entry><entry>boolean</entry></row>
-</tbody>
-</tgroup>
-</informaltable>
-
-<para>For more information about these properties, consult the AH Formatter API documentation.</para>
-
-<para>The following <option>content-type</option>s are supported:</para>
-
-<informaltable>
-<tgroup cols="2">
-<colspec colwidth="2*"/>
-<colspec colwidth="1*"/>
-<thead>
-<row><entry>Content type</entry><entry>AH output format</entry></row>
-</thead>
-<tbody>
-<row><entry><literal>application/pdf</literal></entry><entry><literal>@PDF</literal></entry></row>
-<row><entry><literal>application/postscript</literal></entry><entry><literal>@PS</literal></entry></row>
-<row><entry><literal>application/vnd.inx</literal></entry><entry><literal>@INX</literal></entry></row>
-<row><entry><literal>application/vnd.mif</literal></entry><entry><literal>@MIF</literal></entry></row>
-<row><entry><literal>image/svg+xml</literal></entry><entry><literal>@SVG</literal></entry></row>
-<row><entry><literal>text/plain</literal></entry><entry><literal>@TEXT</literal></entry></row>
-</tbody>
-</tgroup>
-</informaltable>
-
-</refsection>
 
 <refsection xml:id="xsl-apachefop">
 <title>Apache FOP</title>
