@@ -946,7 +946,8 @@ a synonym for “<literal>info version</literal>”.</para>
 <para>Displays the XML Calabash version and the version of Saxon:</para>
 
 <screen><userinput><prompt>$</prompt> xmlcalabash info version</userinput>
-<computeroutput>XML Calabash version <?version?> (build <?version build-id?>, <?version build-date display?>)
+<computeroutput>XML Calabash (Cartavelio fork) version <?version?> (build <?version build-id?>, <?version build-date display?>)
+This is an unofficial fork of XML Calabash by Norm Tovey-Walsh, https://xmlcalabash.com/, not affiliated with or endorsed by the original project.
 Running with Saxon HE version <?dep net.sf.saxon:Saxon-HE?> using at most 1 of 12 available threads</computeroutput></screen>
 
 <para>Most options are ignored when the <command>version</command> command is
@@ -956,13 +957,14 @@ dependencies such as the HTML parser and XML resolver. In this case, the output
 is formatted in a way that can more easily be parsed, for example by a shell script.</para>
 
 <screen><userinput><prompt>$</prompt> xmlcalabash info version --debug</userinput>
-<computeroutput>PRODUCT_NAME=XML Calabash
+<computeroutput>PRODUCT_NAME=XML Calabash (Cartavelio fork)
 VERSION=<?version version?>
 BUILD_DATE=<?version build-date?>
 BUILD_ID=<?version build-id?>
 SAXON_EDITION=HE
-VENDOR_NAME=Norm Tovey-Walsh
-VENDOR_URI=https://xmlcalabash.com/
+VENDOR_NAME=Cartavelio
+VENDOR_URI=https://github.com/cartavelio/xmlcalabash3
+FORK_NOTICE=This is an unofficial fork of XML Calabash by Norm Tovey-Walsh, https://xmlcalabash.com/, not affiliated with or endorsed by the original project.
 THREADS=1
 MAX_THREADS=12
 <?dependencies?></computeroutput></screen>

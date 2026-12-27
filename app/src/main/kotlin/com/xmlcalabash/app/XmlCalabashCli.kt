@@ -45,6 +45,9 @@ import kotlin.system.exitProcess
  */
 class XmlCalabashCli private constructor() {
     companion object {
+        internal const val FORK_NOTICE =
+            "This is an unofficial fork of XML Calabash by Norm Tovey-Walsh, https://xmlcalabash.com/, not affiliated with or endorsed by the original project."
+
         fun run(args: Array<out String>) {
             val cli = XmlCalabashCli()
             cli.run(args)
@@ -744,6 +747,7 @@ class XmlCalabashCli private constructor() {
             println("SAXON_EDITION=${proc.saxonEdition}")
             println("VENDOR_NAME=${XmlCalabashBuildConfig.VENDOR_NAME}")
             println("VENDOR_URI=${XmlCalabashBuildConfig.VENDOR_URI}")
+            println("FORK_NOTICE=${FORK_NOTICE}")
             println("THREADS=${maxThreads}")
             println("MAX_THREADS=${totThreads}")
 
@@ -761,6 +765,7 @@ class XmlCalabashCli private constructor() {
             }
         } else {
             stepConfig.messagePrinter.println(versionLine())
+            stepConfig.messagePrinter.println(FORK_NOTICE)
             stepConfig.messagePrinter.print("Running with Saxon ${proc.saxonEdition} version ${proc.saxonProductVersion}")
 
             if (totThreads == maxThreads) {
@@ -856,6 +861,7 @@ class XmlCalabashCli private constructor() {
         val edition = actualSaxonEdition()
 
         logger.debug { versionLine() }
+        logger.debug { FORK_NOTICE }
         logger.debug { saxonVersionLine() }
 
         if (edition != proc.saxonEdition) {

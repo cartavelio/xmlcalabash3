@@ -96,6 +96,8 @@ jobs:
           gradle_url="$(sed -n 's/^distributionUrl=//p' gradle/wrapper/gradle-wrapper.properties | tr -d '\r\\')"
           gradle_sha="$(sed -n 's/^distributionSha256Sum=//p' gradle/wrapper/gradle-wrapper.properties | tr -d '\r')"
           cat > "$out/PROVENANCE.txt" <<EOF
+          This is an unofficial fork of XML Calabash by Norm Tovey-Walsh, https://xmlcalabash.com/, not affiliated with or endorsed by the original project.
+
           repository: ${GITHUB_REPOSITORY}
           commit: ${GITHUB_SHA}
           tree: $(git rev-parse 'HEAD^{tree}')
@@ -142,7 +144,7 @@ jobs:
           done
           gh api --paginate "repos/${GITHUB_REPOSITORY}/releases" --jq '.[].tag_name // empty' > "$RUNNER_TEMP/existing-tags.txt" || { echo "failed to query existing release tags" >&2; exit 1; }
           if grep -Fxq "$INPUT_RELEASE_TAG" "$RUNNER_TEMP/existing-tags.txt"; then echo "release tag already exists: ${INPUT_RELEASE_TAG}" >&2; exit 1; fi
-          release_title="XML Calabash ${INPUT_RELEASE_TAG}"
+          release_title="XML Calabash (Cartavelio fork) ${INPUT_RELEASE_TAG}"
           gh api --paginate "repos/${GITHUB_REPOSITORY}/releases" --jq '.[].name // empty' > "$RUNNER_TEMP/existing-names.txt" || { echo "failed to query existing release names" >&2; exit 1; }
           if grep -Fxq "$release_title" "$RUNNER_TEMP/existing-names.txt"; then echo "release name already exists: ${release_title}" >&2; exit 1; fi
           if grep -Fxq "$INPUT_RELEASE_TAG" "$RUNNER_TEMP/existing-names.txt"; then echo "release name already exists: ${INPUT_RELEASE_TAG}" >&2; exit 1; fi

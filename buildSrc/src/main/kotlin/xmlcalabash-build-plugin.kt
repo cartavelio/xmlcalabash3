@@ -167,9 +167,9 @@ class XmlCalabashBuildPlugin : Plugin<Project> {
     extension.group.set(project.findProperty("xmlcalabashGroup").toString())
     extension.name.set(project.name)
     extension.version.set(project.findProperty("xmlcalabashVersion").toString())
-    extension.productName.set("XML Calabash")
-    extension.vendorName.set("Norm Tovey-Walsh")
-    extension.vendorUri.set("https://xmlcalabash.com/")
+    extension.productName.set("XML Calabash (Cartavelio fork)")
+    extension.vendorName.set("Cartavelio")
+    extension.vendorUri.set("https://github.com/cartavelio/xmlcalabash3")
     extension.buildTime.set(DateTimeFormatter.ISO_INSTANT.format(buildTime))
     extension.buildDate.set(DateTimeFormatter.ofPattern("yyyy-MM-dd").format(buildTime))
 
