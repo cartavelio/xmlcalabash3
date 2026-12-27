@@ -38,8 +38,9 @@ interface XmlCalabashBuildExtension {
   }
 
   fun gitHash(): String {
-    val commandLine = listOf("git", "rev-parse", "--short", "HEAD")
+    val commandLine = listOf("git", "rev-parse", "--verify", "HEAD^{commit}")
     val builder = ProcessBuilder(commandLine)
+    builder.directory(project.get().rootDir)
     val process = builder.start()
 
     val stdout = ByteArrayOutputStream()
@@ -62,7 +63,12 @@ interface XmlCalabashBuildExtension {
       throw RuntimeException("Attempt to get git hash failed: ${rc}")
     }
 
-    return stdout.toString().trim()
+    val fullCommit = stdout.toString(Charsets.UTF_8).trim().lowercase()
+    if (!fullCommit.matches(Regex("^[0-9a-f]{40}([0-9a-f]{24})?$"))) {
+      throw RuntimeException("Unexpected git commit ID: ${fullCommit}")
+    }
+
+    return fullCommit.substring(0, 8)
   }
 
   fun buildId(): String {
