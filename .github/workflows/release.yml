@@ -144,7 +144,7 @@ jobs:
           done
           gh api --paginate "repos/${GITHUB_REPOSITORY}/releases" --jq '.[].tag_name // empty' > "$RUNNER_TEMP/existing-tags.txt" || { echo "failed to query existing release tags" >&2; exit 1; }
           if grep -Fxq "$INPUT_RELEASE_TAG" "$RUNNER_TEMP/existing-tags.txt"; then echo "release tag already exists: ${INPUT_RELEASE_TAG}" >&2; exit 1; fi
-          release_title="XML Calabash (Cartavelio fork) ${INPUT_RELEASE_TAG}"
+          release_title="XML Calabash ${INPUT_RELEASE_TAG}"
           gh api --paginate "repos/${GITHUB_REPOSITORY}/releases" --jq '.[].name // empty' > "$RUNNER_TEMP/existing-names.txt" || { echo "failed to query existing release names" >&2; exit 1; }
           if grep -Fxq "$release_title" "$RUNNER_TEMP/existing-names.txt"; then echo "release name already exists: ${release_title}" >&2; exit 1; fi
           if grep -Fxq "$INPUT_RELEASE_TAG" "$RUNNER_TEMP/existing-names.txt"; then echo "release name already exists: ${INPUT_RELEASE_TAG}" >&2; exit 1; fi

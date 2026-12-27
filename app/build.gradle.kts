@@ -106,7 +106,7 @@ tasks.jar {
 
   archiveFileName.set("xmlcalabash-${xmlbuild.jarArchiveFilename()}")
   manifest {
-    attributes("Project-Name" to xmlbuild.productName.get(),
+    attributes("Project-Name" to "XML Calabash",
                "Main-Class" to "com.xmlcalabash.app.Main",
                "Class-Path" to libs.joinToString(" "))
   }
